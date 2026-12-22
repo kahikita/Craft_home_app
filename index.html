@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Craft Home">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
+  <title>Craft Home</title>
+  <style>
+    :root {
+      --paper: #FAF8F2;
+      --grid: rgba(180, 172, 156, 0.22);
+      --card: #FFFFFF;
+      --text: #2F3136;
+      --sub: #747880;
+      --border: #E6E2D8;
+      --navy: #33415C;
+      --tape-task: #5C728A;
+      --tape-tracker: #6B8E78;
+      --state-green: #6A9E78;
+      --state-orange: #D99B52;
+      --state-gray: #D5D2CA;
+      --pri-high: #C86D5B;
+      --pri-mid: #C99A4E;
+      --pri-low: #8D96A3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .notebook-shell {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px 36px 38px;
+    }
+
+    .ring-gutter {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: max(0px, calc(50% - 250px));
+      width: 26px;
+      pointer-events: none;
+      background-image: radial-gradient(circle at 13px 18px, #CFCAC0 4.5px, #E8E4DA 5.5px, transparent 6px);
+      background-size: 26px 36px;
+      background-repeat: repeat-y;
+      border-right: 1px solid rgba(180, 172, 156, 0.35);
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #FFF;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sync-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--state-gray);
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .sync-dot.ok { background: var(--state-green); }
+    .sync-dot.busy { background: var(--state-orange); }
+    .sync-dot.err { background: var(--pri-high); }
+
+    .clock-box {
+      text-align: center;
+      margin: 4px 0 18px;
+    }
+
+    .date-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 2px;
+    }
+
+    .time-label {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .greeting-label {
+      font-size: 13px;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+
+    .daily-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 15px 18px;
+      margin-bottom: 24px;
+      background: var(--navy);
+      color: #FFFFFF;
+      text-decoration: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(51, 65, 92, 0.16);
+      transition: transform 0.12s ease;
+    }
+
+    .daily-btn:active {
+      transform: scale(0.98);
+    }
+
+    .daily-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+      align-items: start;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px 12px;
+      box-shadow: 0 3px 10px rgba(47, 49, 54, 0.04);
+    }
+
+    .tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 56px;
+      height: 16px;
+      border-radius: 2px;
+      opacity: 0.92;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .tape-task { background: var(--tape-task); }
+    .tape-tracker { background: var(--tape-tracker); transform: translateX(-50%) rotate(1.5deg); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 6px;
+      padding: 2px 4px;
+      margin-left: -4px;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .card-title-link:active {
+      background: #F2F0EA;
+      opacity: 0.75;
+    }
+
+    .card-title-arrow {
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+
+    .mini-action {
+      border: none;
+      background: #F2F0EA;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .task-item.done {
+      opacity: 0.42;
+      text-decoration: line-through;
+      filter: grayscale(0.6);
+    }
+
+    .task-check {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      border-radius: 5px;
+      border: 1.5px solid #9DA3AE;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      color: #FFF;
+      background: #FFF;
+    }
+
+    .task-item.done .task-check {
+      background: var(--tape-task);
+      border-color: var(--tape-task);
+    }
+
+    .task-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-name {
+      display: block;
+      word-break: break-word;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--sub);
+    }
+
+    .pri-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pri-高 { background: var(--pri-high); }
+    .pri-中 { background: var(--pri-mid); }
+    .pri-低 { background: var(--pri-low); }
+
+    .task-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .text-toggle {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 11px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .cal-month {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+
+    .cal-weekdays {
+      margin-bottom: 4px;
+      font-size: 9px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: #F4F2EC;
+      color: var(--text);
+      padding: 0;
+      transition: transform 0.1s ease;
+    }
+
+    .cal-day:active { transform: scale(0.9); }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.lvl-1 { background: #E3EFE6; color: #36573F; }
+    .cal-day.lvl-2 { background: #B8D9C1; color: #274530; }
+    .cal-day.lvl-3 { background: #6A9E78; color: #FFFFFF; }
+    .cal-day.today {
+      border-color: var(--navy);
+      box-shadow: inset 0 0 0 1px var(--navy);
+    }
+
+    .tracker-summary {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--sub);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .folder-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 12px 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(47, 49, 54, 0.03);
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .folder-btn:active {
+      transform: scale(0.97);
+      background: #F3F1EA;
+    }
+
+    .folder-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .folder-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .folder-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .folder-plus {
+      font-size: 18px;
+      color: #9DA3AE;
+      font-weight: 400;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 38, 45, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .modal-desc {
+      font-size: 12px;
+      color: var(--sub);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+
+    .modal-input,
+    .modal-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFF;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .modal-input:focus,
+    .modal-select:focus {
+      border-color: var(--navy);
+    }
+
+    .detail-box {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #EAE6DC;
+      color: var(--text);
+    }
+
+    .badge-done {
+      background: var(--state-green);
+      color: #FFF;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary,
+    .btn-primary {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #EAE6DC;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #FFF;
+    }
+
+    .habit-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      margin: 10px 0 6px;
+    }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 7px;
+    }
+
+    .habit-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .habit-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .habit-min {
+      font-size: 11px;
+      color: var(--sub);
+    }
+
+    .cycle-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 72px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .cycle-btn:active { transform: scale(0.94); }
+    .cycle-empty { background: var(--state-gray); color: #4B4E54; }
+    .cycle-min { background: var(--state-orange); color: #FFF; }
+    .cycle-full { background: var(--state-green); color: #FFF; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 70;
+      animation: fall 0.9s ease-out forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(320deg); opacity: 0; }
+    }
+
+    .empty-msg {
+      font-size: 12px;
+      color: var(--sub);
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ring-gutter" aria-hidden="true"></div>
+
+  <main class="notebook-shell">
+    <div class="top-bar">
+      <div class="brand">
+        <span class="brand-mark">C</span>
+        <span>Craft Home</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="syncBtn"><span class="sync-dot" id="syncDot"></span>同期</button>
+        <button type="button" class="icon-btn" id="settingBtn">設定</button>
+      </div>
+    </div>
+
+    <section class="clock-box">
+      <div class="date-label" id="dateLabel"></div>
+      <div class="time-label" id="timeLabel">--:--</div>
+      <div class="greeting-label" id="greetingLabel"></div>
+    </section>
+
+    <a class="daily-btn" id="dailyBtn" href="#">
+      <span>今日のデイリーノート</span>
+      <span class="daily-sub">開く ↗</span>
+    </a>
+
+    <section class="cards-row">
+      <article class="card">
+        <div class="tape tape-task" aria-hidden="true"></div>
+        <div class="card-head">
+          <a class="card-title-link" id="taskAppLink" href="#" target="_blank" rel="noopener noreferrer">
+            <span>タスク</span>
+            <span class="card-title-arrow">↗</span>
+          </a>
+          <button type="button" class="mini-action" id="addTaskBtn">＋</button>
+        </div>
+        <ul class="task-list" id="taskList"></ul>
+        <div class="task-footer">
+          <button type="button" class="text-toggle" id="toggleDoneBtn">完了を表示</button>
+          <span class="cal-month" id="taskCount">残り 0</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="tape tape-tracker" aria-hidden="true"></div>
+        <div class="card-head">
+          <a class="card-title-link" id="trackerAppLink" href="#" target="_blank" rel="noopener noreferrer">
+            <span>トラッカー</span>
+            <span class="card-title-arrow">↗</span>
+          </a>
+          <span class="cal-month" id="calMonthLabel"></span>
+        </div>
+        <div class="cal-weekdays">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="tracker-summary">
+          <span id="todayProgress">今日 0/0</span>
+          <button type="button" class="mini-action" id="openTodayHabitsBtn">記録</button>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-label">フォルダ別 新規作成</span>
+      </div>
+      <div class="folder-grid" id="folderGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo" id="toastUndo" style="display:none;">元に戻す</button>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwSxLDXWD3vtRfSqOXlgqrbr9XbiXSHJp2fneMzkkTp6_Ym6lo4bzrqH-osDk9I97iV6g/exec";
+    const SPACE_ID = "40b2e013-3e61-d2c7-afd7-1c68af74a664";
+    const PASS_KEY = "craft_home_gas_passcode";
+    const CACHE_KEY = "craft_home_gas_cache";
+
+    const FOLDERS = [
+      { num: "01", name: "仕事・専門", id: "AC165974-13DB-4BD7-8854-C4DD875BFBCB", color: "#52658F" },
+      { num: "02", name: "英語", id: "5e54984f-c34f-05d8-753d-21ee7d7b2330", color: "#BFA688" },
+      { num: "03", name: "ライフ・趣味", id: "35CFE790-6890-40C7-8CDF-78C2F6738E46", color: "#BF755E" },
+      { num: "04", name: "ADHD・習慣", id: "FEBB8D2B-9E3F-4A8F-8D9A-C12AE9BD955E", color: "#3C485E" },
+      { num: "05", name: "読書", id: "FB296EF5-529A-4995-AC0B-96ABDD3CC247", color: "#C29C4D" },
+      { num: "99", name: "メモ・ガイド", id: "CC2CA09C-1634-40E8-A31E-D7B111BCA931", color: "#85817B" }
+    ];
+
+    let appData = loadCache();
+    let showDone = false;
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { tasks: [], completed: [], habitData: { categories: [], habits: [], logs: [] } };
+    }
+
+    function saveCache() {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(appData)); } catch {}
+    }
+
+    function getPasscode() {
+      return localStorage.getItem(PASS_KEY) || "";
+    }
+
+    function setSyncState(mode) {
+      const dot = document.getElementById("syncDot");
+      dot.className = "sync-dot" + (mode ? " " + mode : "");
+    }
+
+    function haptic() {
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function normalizeDateKey(str) {
+      const parts = String(str || "").trim().replace(/-/g, "/").split("/");
+      if (parts.length !== 3) return "";
+      return `${parts[0]}/${String(Number(parts[1])).padStart(2, "0")}/${String(Number(parts[2])).padStart(2, "0")}`;
+    }
+
+    function dateKey(d) {
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function showToast(message, undoFn) {
+      const el = document.getElementById("toast");
+      const text = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndo");
+      text.textContent = message;
+      if (undoFn) {
+        undoBtn.style.display = "inline-block";
+        undoBtn.onclick = () => {
+          el.classList.remove("show");
+          undoFn();
+        };
+      } else {
+        undoBtn.style.display = "none";
+      }
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), undoFn ? 4200 : 2200);
+    }
+
+    function launchConfetti(x, y) {
+      const colors = ["#6A9E78", "#D99B52", "#5C728A", "#BF755E", "#C29C4D"];
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement("span");
+        p.className = "confetti-piece";
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.background = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 18;
+        const dist = 40 + Math.random() * 55;
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist - 20}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    async function fetchAllData(silent) {
+      const key = getPasscode();
+      if (!key) {
+        openPasscodeModal(true);
+        return;
+      }
+      setSyncState("busy");
+      try {
+        const res = await fetch(`${GAS_URL}?api=1&key=${encodeURIComponent(key)}`, { cache: "no-store" });
+        const json = await res.json();
+        if (!json.ok) {
+          setSyncState("err");
+          showToast(json.error || "同期エラー");
+          if (String(json.error || "").includes("パスコード")) openPasscodeModal(true);
+          return;
+        }
+        applyServerData(json);
+        setSyncState("ok");
+        if (!silent) showToast("同期しました");
+      } catch {
+        setSyncState("err");
+        showToast("通信に失敗しました");
+      }
+    }
+
+    async function postAction(payload) {
+      const key = getPasscode();
+      if (!key) {
+        openPasscodeModal(true);
+        throw new Error("no key");
+      }
+      setSyncState("busy");
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, key })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        setSyncState("err");
+        throw new Error(json.error || "更新エラー");
+      }
+      applyServerData(json);
+      setSyncState("ok");
+      return json;
+    }
+
+    function applyServerData(json) {
+      appData = {
+        tasks: json.tasks || [],
+        completed: json.completed || [],
+        habitData: json.habitData || { categories: [], habits: [], logs: [] }
+      };
+      saveCache();
+      renderTasks();
+      renderCalendar();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const wd = ["日", "月", "火", "水", "木", "金", "土"][now.getDay()];
+      document.getElementById("dateLabel").textContent =
+        `${now.getMonth() + 1}月${now.getDate()}日（${wd}）`;
+      document.getElementById("timeLabel").textContent =
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const h = now.getHours();
+      document.getElementById("greetingLabel").textContent =
+        h < 11 ? "おはようございます" : h < 17 ? "こんにちは" : "こんばんは";
+    }
+
+    function sortTasks(list) {
+      const rank = { "高": 1, "中": 2, "低": 3 };
+      return [...list].sort((a, b) => {
+        const ra = rank[a.priority] || 2;
+        const rb = rank[b.priority] || 2;
+        if (ra !== rb) return ra - rb;
+        const da = a.due || "9999/99/99";
+        const db = b.due || "9999/99/99";
+        return da.localeCompare(db);
+      });
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+      const active = sortTasks(appData.tasks || []);
+      const done = (appData.completed || []).slice(0, 5);
+      const items = showDone ? [...active, ...done] : active;
+
+      if (items.length === 0) {
+        list.innerHTML = `<li class="empty-msg">未完了のタスクはありません</li>`;
+      } else {
+        items.forEach(task => {
+          const isDone = task.status === "完了";
+          const li = document.createElement("li");
+          li.className = `task-item ${isDone ? "done" : ""}`;
+          const pri = task.priority || "中";
+          const dueShort = task.due ? task.due.replace(/^\d{4}[\/-]/, "") : "";
+          li.innerHTML = `
+            <span class="task-check">${isDone ? "✓" : ""}</span>
+            <span class="task-body">
+              <span class="task-name">${escapeHtml(task.name)}</span>
+              <span class="task-meta">
+                <span class="pri-dot pri-${escapeHtml(pri)}"></span>
+                <span>${escapeHtml(pri)}</span>
+                ${dueShort ? `<span>・${escapeHtml(dueShort)}</span>` : ""}
+              </span>
+            </span>
+          `;
+          li.addEventListener("click", () => {
+            haptic();
+            openTaskActionModal(task);
+          });
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById("taskCount").textContent = `残り ${active.length}`;
+      document.getElementById("toggleDoneBtn").textContent = showDone ? "完了を隠す" : "完了を表示";
+    }
+
+    function buildLogMap() {
+      const map = {};
+      (appData.habitData.logs || []).forEach(log => {
+        const k = normalizeDateKey(log.date);
+        if (!k) return;
+        if (!map[k]) map[k] = {};
+        map[k][log.habit] = log.state || "full";
+      });
+      return map;
+    }
+
+    function renderCalendar() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const todayStr = dateKey(now);
+      const habits = appData.habitData.habits || [];
+      const logMap = buildLogMap();
+
+      document.getElementById("calMonthLabel").textContent = `${month + 1}月`;
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      const maxScore = Math.max(habits.length * 2, 1);
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}/${String(month + 1).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
+        const dayLog = logMap[key] || {};
+        const score = habits.reduce((sum, h) => {
+          const st = dayLog[h.name];
+          return sum + (st === "full" ? 2 : st === "min" ? 1 : 0);
+        }, 0);
+        const ratio = score / maxScore;
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cal-day";
+        if (ratio >= 0.75) cell.classList.add("lvl-3");
+        else if (ratio >= 0.35) cell.classList.add("lvl-2");
+        else if (score > 0) cell.classList.add("lvl-1");
+        if (key === todayStr) cell.classList.add("today");
+
+        cell.textContent = d;
+        cell.addEventListener("click", () => {
+          haptic();
+          openHabitLogModal(key);
+        });
+        grid.appendChild(cell);
+      }
+
+      const todayLog = logMap[todayStr] || {};
+      const achieved = habits.filter(h => todayLog[h.name] === "full" || todayLog[h.name] === "min").length;
+      document.getElementById("todayProgress").textContent = `今日 ${achieved}/${habits.length}`;
+    }
+
+    function renderFolders() {
+      const grid = document.getElementById("folderGrid");
+      grid.innerHTML = "";
+      FOLDERS.forEach(folder => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "folder-btn";
+        btn.style.setProperty("--accent", folder.color);
+        btn.innerHTML = `
+          <span class="folder-meta">
+            <span class="folder-num">${folder.num}</span>
+            <span class="folder-name">${folder.name}</span>
+          </span>
+          <span class="folder-plus">＋</span>
+        `;
+        btn.addEventListener("click", () => {
+          haptic();
+          openCreateDocModal(folder);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalBox = document.getElementById("modalBox");
+
+    function openModal(html) {
+      modalBox.innerHTML = html;
+      backdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      backdrop.classList.remove("open");
+    }
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    function openTaskActionModal(task) {
+      const isDone = task.status === "完了";
+      const fromLabel = isDone ? "完了" : (task.status || "未着手");
+      const toLabel = isDone ? "未着手" : "完了";
+      openModal(`
+        <h3 class="modal-title">${escapeHtml(task.name)}</h3>
+        <div class="badge-row">
+          <span class="badge">${escapeHtml(fromLabel)}</span>
+          <span>→</span>
+          <span class="badge ${isDone ? "" : "badge-done"}">${escapeHtml(toLabel)}</span>
+          <span class="badge">重要度：${escapeHtml(task.priority || "中")}</span>
+        </div>
+        ${task.due ? `<p class="modal-desc">期限：${escapeHtml(task.due)}</p>` : ""}
+        <div class="detail-box">
+          <strong>次の一歩</strong><br>
+          ${task.nextStep ? escapeHtml(task.nextStep).replace(/\n/g, "<br>") : "未設定"}
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="mCancel">閉じる</button>
+          <button type="button" class="btn-primary" id="mConfirm">${isDone ? "未完了に戻す" : "完了にする"}</button>
+        </div>
+      `);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mConfirm").onclick = async () => {
+        const snapshot = structuredClone(appData);
+        closeModal();
+        if (!isDone) {
+          appData.tasks = appData.tasks.filter(t => t.id !== task.id);
+          appData.completed.unshift({ ...task, status: "完了" });
+          renderTasks();
+          launchConfetti(window.innerWidth / 2, 260);
+          showToast("お疲れ様です", () => restoreTaskOptimistic(task.id));
+          try {
+            await postAction({ action: "completeTask", id: task.id });
+          } catch (err) {
+            appData = snapshot;
+            renderTasks();
+            showToast(err.message || "更新に失敗しました");
+          }
+        } else {
+          await restoreTaskOptimistic(task.id);
+        }
+      };
+    }
+
+    async function restoreTaskOptimistic(taskId) {
+      const snapshot = structuredClone(appData);
+      const target = appData.completed.find(t => t.id === taskId);
+      if (target) {
+        appData.completed = appData.completed.filter(t => t.id !== taskId);
+        appData.tasks.unshift({ ...target, status: "未着手" });
+        renderTasks();
+      }
+      try {
+        await postAction({ action: "restoreTask", id: taskId });
+        showToast("未完了に戻しました");
+      } catch (err) {
+        appData = snapshot;
+        renderTasks();
+        showToast(err.message || "復元に失敗しました");
+      }
+    }
+
+    function openAddTaskModal() {
+      openModal(`
+        <h3 class="modal-title">タスクを追加</h3>
+        <label class="field-label">タスク名</label>
+        <input type="text" class="modal-input" id="tName" placeholder="やることを入力">
+        <label class="field-label">重要度</label>
+        <select class="modal-select" id="tPri">
+          <option value="高">高</option>
+          <option value="中" selected>中</option>
+          <option value="低">低</option>
+        </select>
+        <label class="field-label">次の一歩（任意）</label>
+        <input type="text" class="modal-input" id="tNext" placeholder="最初に手をつける小さな行動">
+        <label class="field-label">期限（任意）</label>
+        <input type="date" class="modal-input" id="tDue">
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-primary" id="mAdd">追加</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById("tName").focus(), 50);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mAdd").onclick = async () => {
+        const name = document.getElementById("tName").value.trim();
+        if (!name) return;
+        const priority = document.getElementById("tPri").value;
+        const nextStep = document.getElementById("tNext").value.trim();
+        const dueRaw = document.getElementById("tDue").value;
+        const due = dueRaw ? dueRaw.replace(/-/g, "/") : "";
+
+        const snapshot = structuredClone(appData);
+        appData.tasks.unshift({ id: `tmp_${Date.now()}`, name, priority, nextStep, due, status: "未着手" });
+        renderTasks();
+        closeModal();
+        showToast("タスクを追加しました");
+
+        try {
+          await postAction({ action: "addTask", task: { name, priority, nextStep, due } });
+        } catch (err) {
+          appData = snapshot;
+          renderTasks();
+          showToast(err.message || "追加に失敗しました");
+        }
+      };
+    }
+
+    function openHabitLogModal(key) {
+      const labelMap = { full: "完璧", min: "最低限", "": "未達" };
+      const clsMap = { full: "cycle-full", min: "cycle-min", "": "cycle-empty" };
+      const nextMap = { "": "full", full: "min", min: "" };
+
+      function renderBody() {
+        const logMap = buildLogMap();
+        const dayLog = logMap[key] || {};
+        const habits = appData.habitData.habits || [];
+
+        const grouped = {};
+        habits.forEach(h => {
+          const cat = h.parent || "その他";
+          if (!grouped[cat]) grouped[cat] = [];
+          grouped[cat].push(h);
+        });
+
+        let bodyHtml = "";
+        if (habits.length === 0) {
+          bodyHtml = `<p class="empty-msg">習慣が登録されていません</p>`;
+        } else {
+          Object.keys(grouped).forEach(cat => {
+            bodyHtml += `<div class="habit-cat">${escapeHtml(cat)}</div>`;
+            grouped[cat].forEach(h => {
+              const st = dayLog[h.name] || "";
+              bodyHtml += `
+                <div class="habit-row">
+                  <div class="habit-info">
+                    <span class="habit-name">${escapeHtml(h.name)}</span>
+                    <span class="habit-min">サブ目標：${escapeHtml(h.minGoal || "—")}</span>
+                  </div>
+                  <button type="button" class="cycle-btn ${clsMap[st]}" data-hname="${escapeHtml(h.name)}">
+                    ${labelMap[st]}
+                  </button>
+                </div>
+              `;
+            });
+          });
+        }
+
+        openModal(`
+          <h3 class="modal-title">${escapeHtml(key)} の習慣</h3>
+          <p class="modal-desc">1タップで「緑（完璧）→ 黄（最低限）→ 灰（未達）」に切り替わります。</p>
+          ${bodyHtml}
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="mClose">閉じる</button>
+          </div>
+        `);
+
+        modalBox.querySelectorAll(".cycle-btn").forEach(btn => {
+          btn.onclick = async () => {
+            haptic();
+            const hName = btn.dataset.hname;
+            const snapshot = structuredClone(appData);
+            const cur = (buildLogMap()[key] || {})[hName] || "";
+            const next = nextMap[cur];
+
+            appData.habitData.logs = appData.habitData.logs.filter(
+              l => !(normalizeDateKey(l.date) === key && l.habit === hName)
+            );
+            if (next) {
+              appData.habitData.logs.push({ date: key, habit: hName, state: next });
+            }
+            renderCalendar();
+            renderBody();
+
+            try {
+              await postAction({ action: "cycleHabit", date: key, habit: hName });
+            } catch (err) {
+              appData = snapshot;
+              renderCalendar();
+              renderBody();
+              showToast(err.message || "記録の保存に失敗しました");
+            }
+          };
+        });
+        document.getElementById("mClose").onclick = closeModal;
+      }
+
+      renderBody();
+    }
+
+    function openCreateDocModal(folder) {
+      openModal(`
+        <h3 class="modal-title">${folder.num} ${folder.name} に新規作成</h3>
+        <p class="modal-desc">タイトルは空欄のままでも作成できます。</p>
+        <input type="text" class="modal-input" id="newDocTitle" placeholder="ページタイトル">
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-primary" id="mConfirm">Craftで作成</button>
+        </div>
+      `);
+      const input = document.getElementById("newDocTitle");
+      setTimeout(() => input.focus(), 50);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mConfirm").onclick = () => {
+        const title = encodeURIComponent(input.value.trim());
+        closeModal();
+        window.location.href =
+          `craftdocs://createdocument?spaceId=${SPACE_ID}&title=${title}&content=&folderId=${folder.id}`;
+      };
+    }
+
+    function openPasscodeModal(force) {
+      openModal(`
+        <h3 class="modal-title">連携設定</h3>
+        <p class="modal-desc">GASの1行目に設定したパスコードを入力してください。</p>
+        <label class="field-label">パスコード</label>
+        <input type="password" class="modal-input" id="passInput" value="${escapeHtml(getPasscode())}" placeholder="英数字">
+        <div class="modal-actions">
+          ${force ? "" : `<button type="button" class="btn-secondary" id="mCancel">閉じる</button>`}
+          <button type="button" class="btn-primary" id="mSave">保存して同期</button>
+        </div>
+      `);
+      if (!force) document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mSave").onclick = () => {
+        const val = document.getElementById("passInput").value.trim();
+        if (!val) return;
+        localStorage.setItem(PASS_KEY, val);
+        closeModal();
+        fetchAllData(false);
+      };
+    }
+
+    document.getElementById("dailyBtn").href =
+      `craftdocs://openByQuery?query=today&spaceId=${SPACE_ID}`;
+    document.getElementById("taskAppLink").href = GAS_URL;
+    document.getElementById("trackerAppLink").href = GAS_URL;
+    document.getElementById("syncBtn").onclick = () => { haptic(); fetchAllData(false); };
+    document.getElementById("settingBtn").onclick = () => { haptic(); openPasscodeModal(false); };
+    document.getElementById("addTaskBtn").onclick = () => { haptic(); openAddTaskModal(); };
+    document.getElementById("toggleDoneBtn").onclick = () => {
+      showDone = !showDone;
+      renderTasks();
+    };
+    document.getElementById("openTodayHabitsBtn").onclick = () => {
+      haptic();
+      openHabitLogModal(dateKey(new Date()));
+    };
+
+    updateClock();
+    setInterval(updateClock, 15000);
+    renderTasks();
+    renderCalendar();
+    renderFolders();
+    fetchAllData(true);
+  </script>
+</body>
+</html>
