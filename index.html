@@ -63,7 +63,6 @@
       padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px 40px;
     }
 
-    /* ヘッダー */
     .top-bar {
       display: flex;
       align-items: center;
@@ -128,7 +127,6 @@
     .sync-dot.busy { background: var(--state-orange); }
     .sync-dot.err { background: var(--pri-high-bg); }
 
-    /* 時計＋天気・進捗 2カラムヘッダー */
     .hero-box {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -191,7 +189,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* デイリーノート */
     .daily-btn {
       display: flex;
       align-items: center;
@@ -216,7 +213,6 @@
       color: rgba(255, 255, 255, 0.78);
     }
 
-    /* タスク & トラッカー（高さ完全統一） */
     .cards-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -229,10 +225,11 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      height: 300px;
+      height: 320px;
       border-radius: 16px;
       padding: 16px 11px 11px;
       box-shadow: 0 3px 10px rgba(44, 46, 51, 0.04);
+      min-width: 0;
     }
 
     .card-task {
@@ -307,7 +304,6 @@
       flex-shrink: 0;
     }
 
-    /* タスクリスト */
     .task-list {
       list-style: none;
       margin: 0;
@@ -432,54 +428,55 @@
       flex-shrink: 0;
     }
 
-    /* トラッカー：習慣選択＆日付なし○グリッド */
+    /* 習慣プルダウン：独立行で横幅いっぱい */
+    .habit-select-row {
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
     .habit-select {
-      max-width: 96px;
-      border: 1px solid rgba(91, 140, 98, 0.3);
-      background: rgba(255, 255, 255, 0.85);
+      width: 100%;
+      border: 1px solid rgba(91, 140, 98, 0.35);
+      background: rgba(255, 255, 255, 0.9);
       color: var(--text);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 11px;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 11.5px;
       font-weight: 700;
       outline: none;
       cursor: pointer;
     }
 
-    .tracker-month-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 4px;
-      flex-shrink: 0;
-    }
-
+    /* カレンダー：縦見切れ防止のため高さを固定 */
     .cal-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      min-height: 0;
     }
 
     .cal-weekdays,
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
+      gap: 2px;
       text-align: center;
     }
 
     .cal-weekdays {
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-size: 9.5px;
       color: var(--sub);
       font-weight: 600;
     }
 
     .cal-cell {
-      aspect-ratio: 1;
+      width: 100%;
+      height: 24px;
       border: none;
       background: transparent;
-      border-radius: 50%;
+      border-radius: 6px;
       padding: 0;
       display: grid;
       place-items: center;
@@ -494,15 +491,15 @@
       width: 4.5px;
       height: 4.5px;
       border-radius: 50%;
-      background: rgba(91, 140, 98, 0.28);
+      background: rgba(91, 140, 98, 0.3);
     }
 
     .mark-circle {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       border: 2px solid var(--state-green);
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.6);
     }
 
     .mark-circle.min {
@@ -513,7 +510,6 @@
       background: rgba(43, 45, 48, 0.1);
     }
 
-    /* Craftセクション（カード内リンク直接表示） */
     .section-head {
       display: flex;
       align-items: center;
@@ -653,7 +649,6 @@
       line-height: 20px;
     }
 
-    /* モーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -962,7 +957,6 @@
       </div>
     </div>
 
-    <!-- 時計＋天気・進捗 -->
     <section class="hero-box">
       <div class="hero-clock">
         <div class="time-label" id="timeLabel">--:--</div>
@@ -980,7 +974,6 @@
       <span class="daily-sub">開く ↗</span>
     </a>
 
-    <!-- タスク & トラッカー（高さ完全統一） -->
     <section class="cards-row">
       <article class="card card-task">
         <div class="tape tape-task" aria-hidden="true"></div>
@@ -1006,10 +999,10 @@
             <span>トラッカー</span>
             <span class="card-title-arrow">↗</span>
           </a>
-          <select class="habit-select" id="habitSelect" aria-label="表示する習慣"></select>
-        </div>
-        <div class="tracker-month-row">
           <span class="sub-count" id="calMonthLabel"></span>
+        </div>
+        <div class="habit-select-row">
+          <select class="habit-select" id="habitSelect" aria-label="表示する習慣"></select>
         </div>
         <div class="cal-wrap">
           <div class="cal-weekdays">
@@ -1024,7 +1017,6 @@
       </article>
     </section>
 
-    <!-- Craftセクション -->
     <section>
       <div class="section-head">
         <span class="section-label">Craft</span>
@@ -1166,7 +1158,6 @@
       }
     }
 
-    /* 天気取得（Open-Meteo：APIキー不要） */
     function weatherCodeToText(code) {
       if (code === 0) return "晴";
       if (code <= 3) return "くもり";
@@ -1193,7 +1184,6 @@
       }
     }
 
-    /* GAS通信 */
     async function parseGasResponse(res) {
       const text = await res.text();
       try {
@@ -1342,7 +1332,6 @@
       updateSummaryHeader();
     }
 
-    /* トラッカー：選択した1習慣のみ○表示 */
     function buildLogMap() {
       const map = {};
       (appData.habitData.logs || []).forEach(log => {
@@ -1435,7 +1424,13 @@
       updateSummaryHeader();
     }
 
-    /* Craftフォルダカード（カード内に登録リンクを直接表示） */
+    function linkAttrs(url) {
+      if (/^https?:\/\//i.test(String(url || ""))) {
+        return 'target="_blank" rel="noopener noreferrer"';
+      }
+      return "";
+    }
+
     function renderFolders() {
       const grid = document.getElementById("folderGrid");
       grid.innerHTML = "";
@@ -1449,7 +1444,7 @@
           ? `<div class="folder-empty">＋から追加・新規作成</div>`
           : `<ul class="folder-links">${docs.map(d => `
               <li class="folder-link-item">
-                <a href="${escapeHtml(d.url)}">・${escapeHtml(d.title)} ↗</a>
+                <a href="${escapeHtml(d.url)}" ${linkAttrs(d.url)}>・${escapeHtml(d.title)} ↗</a>
               </li>
             `).join("")}</ul>`;
 
@@ -1483,7 +1478,6 @@
       });
     }
 
-    /* モーダル制御 */
     const backdrop = document.getElementById("modalBackdrop");
     const modalBox = document.getElementById("modalBox");
 
@@ -1504,14 +1498,17 @@
       const val = String(rawInput || "").trim();
       if (!val) return "";
       if (val.startsWith("craftdocs://")) return val;
-      const match = val.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
-      if (match) {
-        return `craftdocs://open?spaceId=${SPACE_ID}&blockId=${match[0]}`;
+
+      const uuids = val.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g);
+      if (uuids && uuids.length >= 2) {
+        return `craftdocs://open?spaceId=${uuids[0]}&blockId=${uuids[uuids.length - 1]}`;
+      }
+      if (uuids && uuids.length === 1) {
+        return `craftdocs://open?spaceId=${SPACE_ID}&blockId=${uuids[0]}`;
       }
       return val;
     }
 
-    /* モーダル：フォルダ（既存リンク登録＆削除・新規作成） */
     function openFolderModal(folder) {
       function renderBody() {
         const docs = savedDocs[folder.id] || [];
@@ -1519,7 +1516,7 @@
           ? `<p class="empty-msg">登録したリンクはカード内に直接表示されます。</p>`
           : docs.map(d => `
               <div class="saved-doc-row">
-                <a class="saved-doc-link" href="${escapeHtml(d.url)}">${escapeHtml(d.title)} ↗</a>
+                <a class="saved-doc-link" href="${escapeHtml(d.url)}" ${linkAttrs(d.url)}>${escapeHtml(d.title)} ↗</a>
                 <button type="button" class="saved-doc-del" data-did="${escapeHtml(d.id)}">削除</button>
               </div>
             `).join("");
@@ -1532,7 +1529,7 @@
             ${listHtml}
             <div style="margin-top:8px;">
               <input type="text" class="modal-input" id="addDocTitle" placeholder="表示名（例：ハブページ）">
-              <input type="text" class="modal-input" id="addDocLink" placeholder="Craftでコピーしたリンク（URL）">
+              <input type="text" class="modal-input" id="addDocLink" placeholder="CraftのディープリンクまたはURL">
               <button type="button" class="btn-secondary btn-full" id="saveDocBtn">＋ カードに追加</button>
             </div>
           </div>
@@ -1587,7 +1584,6 @@
       renderBody();
     }
 
-    /* モーダル：タスク詳細・完了確認 */
     function openTaskActionModal(task) {
       const isDone = task.status === "完了";
       const fromLabel = isDone ? "完了" : (task.status || "未着手");
@@ -1651,7 +1647,6 @@
       }
     }
 
-    /* モーダル：タスク追加 */
     function openAddTaskModal() {
       openModal(`
         <h3 class="modal-title">タスクを追加</h3>
@@ -1698,7 +1693,6 @@
       };
     }
 
-    /* モーダル：日別習慣記録（選択中の習慣を強調） */
     function openHabitLogModal(key) {
       const labelMap = { full: "完璧", min: "最低限", "": "未達" };
       const clsMap = { full: "cycle-full", min: "cycle-min", "": "cycle-empty" };
@@ -1782,7 +1776,6 @@
       renderBody();
     }
 
-    /* モーダル：設定 */
     function openSettingModal(force) {
       openModal(`
         <h3 class="modal-title">連携設定</h3>
@@ -1810,7 +1803,6 @@
       };
     }
 
-    /* 初期化 */
     document.getElementById("dailyBtn").href =
       `craftdocs://openByQuery?query=today&spaceId=${SPACE_ID}`;
     document.getElementById("taskAppLink").href = getGasUrl();
