@@ -60,14 +60,30 @@
       width: 100%;
       max-width: 500px;
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px 40px;
+      padding: 0 16px 40px;
+    }
+
+    /* ヘッダー〜デイリーノートまで上部固定 */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: calc(env(safe-area-inset-top, 16px) + 12px);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border-bottom: 1px solid rgba(185, 176, 158, 0.35);
     }
 
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .brand {
@@ -131,11 +147,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: center;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 10px;
-      margin-bottom: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
     }
 
     .hero-clock {
@@ -145,7 +161,7 @@
     }
 
     .time-label {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.05;
@@ -157,7 +173,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--sub);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .hero-status {
@@ -166,11 +182,11 @@
       justify-content: center;
       align-items: center;
       padding-left: 10px;
-      gap: 7px;
+      gap: 6px;
     }
 
     .weather-line {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
       letter-spacing: -0.01em;
@@ -194,8 +210,7 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 14px 18px;
-      margin-bottom: 22px;
+      padding: 13px 16px;
       background: var(--charcoal);
       color: #FFFFFF;
       text-decoration: none;
@@ -217,6 +232,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+      margin-top: 16px;
       margin-bottom: 22px;
       align-items: stretch;
     }
@@ -428,7 +444,6 @@
       flex-shrink: 0;
     }
 
-    /* 習慣プルダウン：独立行で横幅いっぱい */
     .habit-select-row {
       margin-bottom: 8px;
       flex-shrink: 0;
@@ -447,7 +462,6 @@
       cursor: pointer;
     }
 
-    /* カレンダー：縦見切れ防止のため高さを固定 */
     .cal-wrap {
       flex: 1;
       display: flex;
@@ -946,33 +960,35 @@
 </head>
 <body>
   <main class="shell">
-    <div class="top-bar">
-      <div class="brand">
-        <span class="brand-mark">C</span>
-        <span class="brand-title">Craft Home</span>
+    <div class="sticky-top">
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-mark">C</span>
+          <span class="brand-title">Craft Home</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="pill-btn" id="syncBtn"><span class="sync-dot" id="syncDot"></span>同期</button>
+          <button type="button" class="pill-btn" id="settingBtn">設定</button>
+        </div>
       </div>
-      <div class="top-actions">
-        <button type="button" class="pill-btn" id="syncBtn"><span class="sync-dot" id="syncDot"></span>同期</button>
-        <button type="button" class="pill-btn" id="settingBtn">設定</button>
-      </div>
+
+      <section class="hero-box">
+        <div class="hero-clock">
+          <div class="time-label" id="timeLabel">--:--</div>
+          <div class="date-label" id="dateLabel"></div>
+        </div>
+        <div class="hero-status">
+          <div class="weather-line" id="weatherLabel">--°C</div>
+          <div class="hero-divider"></div>
+          <div class="progress-line" id="summaryProgress">本日 0件 / 習慣 0%</div>
+        </div>
+      </section>
+
+      <a class="daily-btn" id="dailyBtn" href="#">
+        <span>今日のデイリーノート</span>
+        <span class="daily-sub">開く ↗</span>
+      </a>
     </div>
-
-    <section class="hero-box">
-      <div class="hero-clock">
-        <div class="time-label" id="timeLabel">--:--</div>
-        <div class="date-label" id="dateLabel"></div>
-      </div>
-      <div class="hero-status">
-        <div class="weather-line" id="weatherLabel">--°C</div>
-        <div class="hero-divider"></div>
-        <div class="progress-line" id="summaryProgress">残り 0件 / 習慣 0%</div>
-      </div>
-    </section>
-
-    <a class="daily-btn" id="dailyBtn" href="#">
-      <span>今日のデイリーノート</span>
-      <span class="daily-sub">開く ↗</span>
-    </a>
 
     <section class="cards-row">
       <article class="card card-task">
@@ -1113,13 +1129,18 @@
     }
 
     function normalizeDateKey(str) {
-      const parts = String(str || "").trim().replace(/-/g, "/").split("/");
+      const datePart = String(str || "").trim().split(/[T\s]/)[0];
+      const parts = datePart.replace(/-/g, "/").split("/");
       if (parts.length !== 3) return "";
       return `${parts[0]}/${String(Number(parts[1])).padStart(2, "0")}/${String(Number(parts[2])).padStart(2, "0")}`;
     }
 
     function dateKey(d) {
       return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function isTodayDue(due) {
+      return normalizeDateKey(due) === dateKey(new Date());
     }
 
     function showToast(message, undoFn) {
@@ -1273,13 +1294,13 @@
     }
 
     function updateSummaryHeader() {
-      const activeCount = (appData.tasks || []).length;
+      const todayTasksCount = (appData.tasks || []).filter(t => isTodayDue(t.due)).length;
       const habits = appData.habitData.habits || [];
       const todayStr = dateKey(new Date());
       const todayLog = buildLogMap()[todayStr] || {};
       const achieved = habits.filter(h => todayLog[h.name] === "full" || todayLog[h.name] === "min").length;
       const pct = habits.length > 0 ? Math.round((achieved / habits.length) * 100) : 0;
-      document.getElementById("summaryProgress").textContent = `残り ${activeCount}件 / 習慣 ${pct}%`;
+      document.getElementById("summaryProgress").textContent = `本日 ${todayTasksCount}件 / 習慣 ${pct}%`;
     }
 
     function sortTasks(list) {
@@ -1648,6 +1669,7 @@
     }
 
     function openAddTaskModal() {
+      const todayIso = new Date().toISOString().slice(0, 10);
       openModal(`
         <h3 class="modal-title">タスクを追加</h3>
         <label class="field-label">タスク名</label>
@@ -1660,8 +1682,8 @@
         </select>
         <label class="field-label">次の一歩（任意）</label>
         <input type="text" class="modal-input" id="tNext" placeholder="最初に手をつける小さな行動">
-        <label class="field-label">期限（任意）</label>
-        <input type="date" class="modal-input" id="tDue">
+        <label class="field-label">期限</label>
+        <input type="date" class="modal-input" id="tDue" value="${todayIso}">
         <div class="modal-actions">
           <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
           <button type="button" class="btn-primary" id="mAdd">追加</button>
