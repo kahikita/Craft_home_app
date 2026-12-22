@@ -14,23 +14,23 @@
       --paper: #FAF7F0;
       --grid: rgba(185, 176, 158, 0.24);
       --surface: #FFFFFF;
-      --text: #2C2F36;
-      --sub: #767A82;
-      --border: #E5DFD3;
-      --navy: #33415C;
+      --text: #2C2E33;
+      --sub: #74767B;
+      --border: #E4DFD4;
+      --charcoal: #2B2D30;
 
-      /* タスク表に寄せたパステル＆マステ配色 */
-      --task-bg: #EBF3FB;
-      --task-border: #D2E3F4;
-      --task-tape: #73A2D8;
+      /* ストーングレー × オリーブ配色 */
+      --task-bg: #F1EFEA;
+      --task-border: #DFDBD2;
+      --task-tape: #868990;
 
-      --tracker-bg: #E9F6EF;
-      --tracker-border: #CCE6D8;
-      --tracker-tape: #6EBC95;
+      --tracker-bg: #EEF4EA;
+      --tracker-border: #D5E2CE;
+      --tracker-tape: #8CA67E;
 
-      --state-green: #4F9A72;
+      --state-green: #5B8C62;
       --state-orange: #D99748;
-      --state-gray: #D5D2CA;
+      --state-gray: #D2CFC7;
 
       --pri-high-bg: #D97A73;
       --pri-mid-bg: #C89B4E;
@@ -63,7 +63,7 @@
       padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px 40px;
     }
 
-    /* ヘッダー（タスク表寄せ） */
+    /* ヘッダー */
     .top-bar {
       display: flex;
       align-items: center;
@@ -81,7 +81,7 @@
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      background: var(--navy);
+      background: var(--charcoal);
       color: #FFF;
       font-size: 13px;
       font-weight: 700;
@@ -128,32 +128,67 @@
     .sync-dot.busy { background: var(--state-orange); }
     .sync-dot.err { background: var(--pri-high-bg); }
 
-    /* 時計 */
-    .clock-box {
-      text-align: center;
-      margin: 4px 0 16px;
+    /* 時計＋天気・進捗 2カラムヘッダー */
+    .hero-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
     }
 
-    .greeting-label {
-      font-size: 12px;
-      color: var(--sub);
-      margin-bottom: 2px;
+    .hero-clock {
+      text-align: center;
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
     }
 
     .time-label {
-      font-size: 46px;
+      font-size: 38px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.06;
+      line-height: 1.05;
       font-variant-numeric: tabular-nums;
-      color: var(--navy);
+      color: var(--charcoal);
     }
 
     .date-label {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--sub);
       margin-top: 3px;
+    }
+
+    .hero-status {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-left: 10px;
+      gap: 7px;
+    }
+
+    .weather-line {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-divider {
+      width: 82%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .progress-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
     }
 
     /* デイリーノート */
@@ -162,15 +197,15 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 15px 18px;
-      margin-bottom: 24px;
-      background: var(--navy);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      background: var(--charcoal);
       color: #FFFFFF;
       text-decoration: none;
       border-radius: 14px;
       font-size: 15px;
       font-weight: 600;
-      box-shadow: 0 4px 12px rgba(51, 65, 92, 0.16);
+      box-shadow: 0 4px 12px rgba(43, 45, 48, 0.16);
       transition: transform 0.12s ease;
     }
 
@@ -178,23 +213,26 @@
 
     .daily-sub {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.78);
     }
 
-    /* タスク & トラッカー（ブルー × ミント） */
+    /* タスク & トラッカー（高さ完全統一） */
     .cards-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 24px;
-      align-items: start;
+      margin-bottom: 22px;
+      align-items: stretch;
     }
 
     .card {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 300px;
       border-radius: 16px;
-      padding: 16px 12px 12px;
-      box-shadow: 0 3px 10px rgba(44, 47, 54, 0.04);
+      padding: 16px 11px 11px;
+      box-shadow: 0 3px 10px rgba(44, 46, 51, 0.04);
     }
 
     .card-task {
@@ -231,20 +269,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 4px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .card-title-link {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       font-size: 14px;
       font-weight: 700;
       color: var(--text);
       text-decoration: none;
       border-radius: 6px;
-      padding: 2px 4px;
-      margin-left: -4px;
+      padding: 2px 3px;
+      margin-left: -3px;
+      white-space: nowrap;
     }
 
     .card-title-link:active { opacity: 0.7; }
@@ -256,24 +297,25 @@
 
     .mini-action {
       border: 1px solid rgba(0, 0, 0, 0.08);
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--text);
       border-radius: 8px;
       padding: 3px 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* タスクリスト */
     .task-list {
       list-style: none;
       margin: 0;
-      padding: 0;
+      padding: 0 2px 0 0;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      max-height: 215px;
+      flex: 1;
       overflow-y: auto;
     }
 
@@ -299,7 +341,7 @@
       height: 16px;
       margin-top: 2px;
       border-radius: 5px;
-      border: 1.5px solid #8DA8C4;
+      border: 1.5px solid #A4A29C;
       display: grid;
       place-items: center;
       font-size: 10px;
@@ -344,13 +386,23 @@
       margin-top: 1px;
     }
 
-    .task-footer {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(115, 162, 216, 0.45);
+    .card-footer {
+      margin-top: 8px;
+      padding-top: 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
+    }
+
+    .task-footer {
+      border-top: 1px dashed rgba(134, 137, 144, 0.35);
+    }
+
+    .tracker-footer {
+      border-top: 1px dashed rgba(140, 166, 126, 0.45);
+      font-size: 11px;
+      color: var(--sub);
     }
 
     .text-toggle {
@@ -369,17 +421,45 @@
     }
 
     .sync-alert {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #A64D47;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.84);
       border: 1px solid #EBC6C3;
       border-radius: 8px;
-      padding: 7px 8px;
-      line-height: 1.45;
+      padding: 6px 7px;
+      line-height: 1.4;
       margin-bottom: 6px;
+      flex-shrink: 0;
     }
 
-    /* シンプル○トラッカー（日付数字なし） */
+    /* トラッカー：習慣選択＆日付なし○グリッド */
+    .habit-select {
+      max-width: 96px;
+      border: 1px solid rgba(91, 140, 98, 0.3);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .tracker-month-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .cal-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
     .cal-weekdays,
     .cal-grid {
       display: grid;
@@ -389,7 +469,7 @@
     }
 
     .cal-weekdays {
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-size: 9.5px;
       color: var(--sub);
       font-weight: 600;
@@ -404,7 +484,6 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      position: relative;
       transition: transform 0.1s ease;
     }
 
@@ -412,10 +491,10 @@
     .cal-cell.empty { cursor: default; }
 
     .mark-dot {
-      width: 5px;
-      height: 5px;
+      width: 4.5px;
+      height: 4.5px;
       border-radius: 50%;
-      background: rgba(110, 145, 126, 0.34);
+      background: rgba(91, 140, 98, 0.28);
     }
 
     .mark-circle {
@@ -431,21 +510,10 @@
     }
 
     .cal-cell.today {
-      background: rgba(51, 65, 92, 0.11);
+      background: rgba(43, 45, 48, 0.1);
     }
 
-    .tracker-summary {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(110, 188, 149, 0.5);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--sub);
-    }
-
-    /* フォルダセクション（白ルーズリーフ風） */
+    /* Craftセクション（カード内リンク直接表示） */
     .section-head {
       display: flex;
       align-items: center;
@@ -454,59 +522,47 @@
     }
 
     .section-label {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
-    }
-
-    .section-hint {
-      font-size: 11px;
-      color: var(--sub);
     }
 
     .folder-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      align-items: stretch;
     }
 
     .folder-card {
       position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 82px;
-      padding: 10px 11px 10px 30px;
+      min-height: 92px;
+      padding: 9px 10px 10px 28px;
       background-color: #FFFFFF;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0,
-        transparent 19px,
-        rgba(185, 176, 158, 0.22) 19px,
-        rgba(185, 176, 158, 0.22) 20px
+        transparent 21px,
+        rgba(185, 176, 158, 0.22) 21px,
+        rgba(185, 176, 158, 0.22) 22px
       );
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
       border-radius: 12px;
       text-align: left;
-      cursor: pointer;
       color: var(--text);
-      box-shadow: 0 2px 6px rgba(44, 47, 54, 0.04);
-      transition: transform 0.1s ease, background-color 0.1s ease;
+      box-shadow: 0 2px 6px rgba(44, 46, 51, 0.04);
+      cursor: pointer;
     }
 
-    .folder-card:active {
-      transform: scale(0.97);
-      background-color: #F7F4EC;
-    }
-
-    /* カード左端の小さいリング穴と縦罫線 */
     .folder-card::before {
       content: "";
       position: absolute;
       top: 8px;
       bottom: 8px;
-      left: 7px;
+      left: 6px;
       width: 10px;
       background-image: radial-gradient(circle at 5px 7px, #E4DFD4 3px, #CFC9BC 3.5px, transparent 4px);
       background-size: 10px 16px;
@@ -519,54 +575,82 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 22px;
+      left: 20px;
       width: 1px;
       background: rgba(212, 165, 165, 0.35);
       pointer-events: none;
     }
 
-    .folder-top {
+    .folder-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
+      margin-bottom: 6px;
     }
 
     .folder-pill {
       display: inline-block;
       background: var(--accent);
       color: #FFF;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
       line-height: 1.2;
-      max-width: 100%;
+      max-width: calc(100% - 26px);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .folder-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-      font-size: 11px;
-      color: var(--sub);
-    }
-
-    .folder-file-count {
-      font-weight: 600;
-    }
-
-    .folder-action-tag {
-      font-size: 10.5px;
-      color: var(--sub);
-      background: #F4F1EA;
-      padding: 2px 7px;
+    .folder-plus-btn {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--border);
+      background: #FAF7F0;
+      color: var(--text);
       border-radius: 6px;
+      font-size: 14px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .folder-plus-btn:active { transform: scale(0.92); }
+
+    .folder-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .folder-link-item a {
+      display: block;
+      font-size: 11.5px;
       font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      line-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-link-item a:active {
+      opacity: 0.6;
+    }
+
+    .folder-empty {
+      font-size: 11px;
+      color: #A09D96;
+      line-height: 20px;
     }
 
     /* モーダル */
@@ -631,7 +715,7 @@
 
     .modal-input:focus,
     .modal-select:focus {
-      border-color: var(--navy);
+      border-color: var(--charcoal);
     }
 
     .sub-block {
@@ -741,13 +825,11 @@
     }
 
     .btn-primary {
-      background: var(--navy);
+      background: var(--charcoal);
       color: #FFF;
     }
 
-    .btn-full {
-      width: 100%;
-    }
+    .btn-full { width: 100%; }
 
     .habit-cat {
       font-size: 11px;
@@ -766,6 +848,11 @@
       border: 1px solid var(--border);
       border-radius: 11px;
       margin-bottom: 7px;
+    }
+
+    .habit-row.selected {
+      border-color: var(--state-green);
+      background: #F6FAF4;
     }
 
     .habit-info {
@@ -807,7 +894,7 @@
       bottom: calc(env(safe-area-inset-bottom, 16px) + 18px);
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: var(--navy);
+      background: var(--charcoal);
       color: #FFF;
       padding: 10px 16px;
       border-radius: 999px;
@@ -875,10 +962,17 @@
       </div>
     </div>
 
-    <section class="clock-box">
-      <div class="greeting-label" id="greetingLabel"></div>
-      <div class="time-label" id="timeLabel">--:--</div>
-      <div class="date-label" id="dateLabel"></div>
+    <!-- 時計＋天気・進捗 -->
+    <section class="hero-box">
+      <div class="hero-clock">
+        <div class="time-label" id="timeLabel">--:--</div>
+        <div class="date-label" id="dateLabel"></div>
+      </div>
+      <div class="hero-status">
+        <div class="weather-line" id="weatherLabel">--°C</div>
+        <div class="hero-divider"></div>
+        <div class="progress-line" id="summaryProgress">残り 0件 / 習慣 0%</div>
+      </div>
     </section>
 
     <a class="daily-btn" id="dailyBtn" href="#">
@@ -886,8 +980,8 @@
       <span class="daily-sub">開く ↗</span>
     </a>
 
+    <!-- タスク & トラッカー（高さ完全統一） -->
     <section class="cards-row">
-      <!-- タスクカード（ブルー） -->
       <article class="card card-task">
         <div class="tape tape-task" aria-hidden="true"></div>
         <div class="card-head">
@@ -899,13 +993,12 @@
         </div>
         <div id="syncErrorBox" class="sync-alert" style="display:none;"></div>
         <ul class="task-list" id="taskList"></ul>
-        <div class="task-footer">
+        <div class="card-footer task-footer">
           <button type="button" class="text-toggle" id="toggleDoneBtn">完了を表示</button>
           <span class="sub-count" id="taskCount">残り 0</span>
         </div>
       </article>
 
-      <!-- トラッカーカード（ミント・○表示） -->
       <article class="card card-tracker">
         <div class="tape tape-tracker" aria-hidden="true"></div>
         <div class="card-head">
@@ -913,23 +1006,28 @@
             <span>トラッカー</span>
             <span class="card-title-arrow">↗</span>
           </a>
+          <select class="habit-select" id="habitSelect" aria-label="表示する習慣"></select>
+        </div>
+        <div class="tracker-month-row">
           <span class="sub-count" id="calMonthLabel"></span>
         </div>
-        <div class="cal-weekdays">
-          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        <div class="cal-wrap">
+          <div class="cal-weekdays">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
         </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="tracker-summary">
+        <div class="card-footer tracker-footer">
           <span id="todayProgress">今日 0/0</span>
           <button type="button" class="mini-action" id="openTodayHabitsBtn">記録</button>
         </div>
       </article>
     </section>
 
-    <!-- フォルダセクション（白ルーズリーフ風） -->
+    <!-- Craftセクション -->
     <section>
       <div class="section-head">
-        <span class="section-label">フォルダ（開く・新規作成）</span>
+        <span class="section-label">Craft</span>
       </div>
       <div class="folder-grid" id="folderGrid"></div>
     </section>
@@ -952,6 +1050,7 @@
     const URL_KEY = "craft_home_gas_url";
     const CACHE_KEY = "craft_home_gas_cache";
     const DOCS_KEY = "craft_home_saved_docs_v1";
+    const HABIT_SELECT_KEY = "craft_home_selected_habit";
 
     const FOLDERS = [
       { num: "01", name: "仕事・専門", id: "AC165974-13DB-4BD7-8854-C4DD875BFBCB", color: "#4D648D" },
@@ -964,6 +1063,7 @@
 
     let appData = loadCache();
     let savedDocs = loadSavedDocs();
+    let selectedHabit = localStorage.getItem(HABIT_SELECT_KEY) || "";
     let showDone = false;
 
     function getGasUrl() {
@@ -991,7 +1091,7 @@
         const raw = localStorage.getItem(DOCS_KEY);
         if (raw) return JSON.parse(raw);
       } catch {}
-      return {}; // { [folderId]: [{ id, title, url }] }
+      return {};
     }
 
     function saveSavedDocs() {
@@ -1050,7 +1150,7 @@
     }
 
     function launchConfetti(x, y) {
-      const colors = ["#4F9A72", "#D99748", "#73A2D8", "#D97A73", "#C29B47"];
+      const colors = ["#5B8C62", "#D99748", "#868990", "#D97A73", "#C29B47"];
       for (let i = 0; i < 18; i++) {
         const p = document.createElement("span");
         p.className = "confetti-piece";
@@ -1066,14 +1166,41 @@
       }
     }
 
-    /* GAS通信（原因診断つき） */
+    /* 天気取得（Open-Meteo：APIキー不要） */
+    function weatherCodeToText(code) {
+      if (code === 0) return "晴";
+      if (code <= 3) return "くもり";
+      if (code <= 48) return "霧";
+      if (code <= 67) return "雨";
+      if (code <= 77) return "雪";
+      if (code <= 82) return "にわか雨";
+      return "雷雨";
+    }
+
+    async function fetchWeather() {
+      const el = document.getElementById("weatherLabel");
+      try {
+        const res = await fetch(
+          "https://api.open-meteo.com/v1/forecast?latitude=34.848&longitude=135.617&current=temperature_2m,weather_code&timezone=Asia%2FTokyo"
+        );
+        const data = await res.json();
+        const cur = data && data.current;
+        if (cur && typeof cur.temperature_2m === "number") {
+          el.textContent = `${weatherCodeToText(cur.weather_code)} ${Math.round(cur.temperature_2m)}°C`;
+        }
+      } catch {
+        el.textContent = "--°C";
+      }
+    }
+
+    /* GAS通信 */
     async function parseGasResponse(res) {
       const text = await res.text();
       try {
         return JSON.parse(text);
       } catch {
         if (text.includes("<!DOCTYPE") || text.includes("<html")) {
-          throw new Error("GASから画面HTMLが返りました。GASを「新バージョン」かつ「全員」で再デプロイしたか確認してください。");
+          throw new Error("GASからHTMLが返りました。「全員」で新バージョン再デプロイを確認してください。");
         }
         throw new Error("GASの応答形式が不正です。");
       }
@@ -1104,7 +1231,7 @@
         setSyncState("ok", "");
         if (!silent) showToast("同期しました");
       } catch (err) {
-        setSyncState("err", err.message || "通信に失敗しました。GASの公開設定（全員）とURLを確認してください。");
+        setSyncState("err", err.message || "通信に失敗しました。設定のURLと公開範囲を確認してください。");
         if (!silent) showToast("同期に失敗しました");
       }
     }
@@ -1141,7 +1268,9 @@
       };
       saveCache();
       renderTasks();
+      renderHabitSelect();
       renderCalendar();
+      updateSummaryHeader();
     }
 
     function updateClock() {
@@ -1151,9 +1280,16 @@
         `${now.getMonth() + 1}月${now.getDate()}日（${wd}）`;
       document.getElementById("timeLabel").textContent =
         `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      const h = now.getHours();
-      document.getElementById("greetingLabel").textContent =
-        h < 11 ? "おはようございます" : h < 17 ? "こんにちは" : "こんばんは";
+    }
+
+    function updateSummaryHeader() {
+      const activeCount = (appData.tasks || []).length;
+      const habits = appData.habitData.habits || [];
+      const todayStr = dateKey(new Date());
+      const todayLog = buildLogMap()[todayStr] || {};
+      const achieved = habits.filter(h => todayLog[h.name] === "full" || todayLog[h.name] === "min").length;
+      const pct = habits.length > 0 ? Math.round((achieved / habits.length) * 100) : 0;
+      document.getElementById("summaryProgress").textContent = `残り ${activeCount}件 / 習慣 ${pct}%`;
     }
 
     function sortTasks(list) {
@@ -1203,9 +1339,10 @@
 
       document.getElementById("taskCount").textContent = `残り ${active.length}`;
       document.getElementById("toggleDoneBtn").textContent = showDone ? "完了を隠す" : "完了を表示";
+      updateSummaryHeader();
     }
 
-    /* トラッカー（日付なし・○表示） */
+    /* トラッカー：選択した1習慣のみ○表示 */
     function buildLogMap() {
       const map = {};
       (appData.habitData.logs || []).forEach(log => {
@@ -1215,6 +1352,35 @@
         map[k][log.habit] = log.state || "full";
       });
       return map;
+    }
+
+    function renderHabitSelect() {
+      const select = document.getElementById("habitSelect");
+      const habits = appData.habitData.habits || [];
+      select.innerHTML = "";
+
+      if (habits.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "未登録";
+        select.appendChild(opt);
+        selectedHabit = "";
+        return;
+      }
+
+      const names = habits.map(h => h.name);
+      if (!selectedHabit || !names.includes(selectedHabit)) {
+        selectedHabit = names[0];
+        localStorage.setItem(HABIT_SELECT_KEY, selectedHabit);
+      }
+
+      names.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selectedHabit) opt.selected = true;
+        select.appendChild(opt);
+      });
     }
 
     function renderCalendar() {
@@ -1241,21 +1407,16 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${year}/${String(month + 1).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
         const dayLog = logMap[key] || {};
-        let hasFull = false;
-        let hasMin = false;
-        habits.forEach(h => {
-          if (dayLog[h.name] === "full") hasFull = true;
-          else if (dayLog[h.name] === "min") hasMin = true;
-        });
+        const st = selectedHabit ? (dayLog[selectedHabit] || "") : "";
 
         const cell = document.createElement("button");
         cell.type = "button";
         cell.className = "cal-cell" + (key === todayStr ? " today" : "");
         cell.setAttribute("aria-label", `${month + 1}月${d}日`);
 
-        if (hasFull) {
+        if (st === "full") {
           cell.innerHTML = `<span class="mark-circle"></span>`;
-        } else if (hasMin) {
+        } else if (st === "min") {
           cell.innerHTML = `<span class="mark-circle min"></span>`;
         } else {
           cell.innerHTML = `<span class="mark-dot"></span>`;
@@ -1271,32 +1432,54 @@
       const todayLog = logMap[todayStr] || {};
       const achieved = habits.filter(h => todayLog[h.name] === "full" || todayLog[h.name] === "min").length;
       document.getElementById("todayProgress").textContent = `今日 ${achieved}/${habits.length}`;
+      updateSummaryHeader();
     }
 
-    /* フォルダカード描画（白ルーズリーフ風） */
+    /* Craftフォルダカード（カード内に登録リンクを直接表示） */
     function renderFolders() {
       const grid = document.getElementById("folderGrid");
       grid.innerHTML = "";
       FOLDERS.forEach(folder => {
         const docs = savedDocs[folder.id] || [];
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "folder-card";
-        btn.style.setProperty("--accent", folder.color);
-        btn.innerHTML = `
-          <div class="folder-top">
+        const card = document.createElement("div");
+        card.className = "folder-card";
+        card.style.setProperty("--accent", folder.color);
+
+        const linksHtml = docs.length === 0
+          ? `<div class="folder-empty">＋から追加・新規作成</div>`
+          : `<ul class="folder-links">${docs.map(d => `
+              <li class="folder-link-item">
+                <a href="${escapeHtml(d.url)}">・${escapeHtml(d.title)} ↗</a>
+              </li>
+            `).join("")}</ul>`;
+
+        card.innerHTML = `
+          <div class="folder-head">
             <span class="folder-pill">${folder.num} ${folder.name}</span>
+            <button type="button" class="folder-plus-btn" aria-label="${folder.name}の編集・作成">＋</button>
           </div>
-          <div class="folder-bottom">
-            <span class="folder-file-count">${docs.length > 0 ? `登録 ${docs.length}件` : "未登録"}</span>
-            <span class="folder-action-tag">開く / ＋</span>
-          </div>
+          ${linksHtml}
         `;
-        btn.addEventListener("click", () => {
+
+        card.querySelectorAll("a").forEach(a => {
+          a.addEventListener("click", e => {
+            e.stopPropagation();
+            haptic();
+          });
+        });
+
+        card.querySelector(".folder-plus-btn").addEventListener("click", e => {
+          e.stopPropagation();
           haptic();
           openFolderModal(folder);
         });
-        grid.appendChild(btn);
+
+        card.addEventListener("click", () => {
+          haptic();
+          openFolderModal(folder);
+        });
+
+        grid.appendChild(card);
       });
     }
 
@@ -1317,7 +1500,6 @@
       if (e.target === backdrop) closeModal();
     });
 
-    /* Craftリンク変換（コピーしたURLやblockIdをアプリ直開きに変換） */
     function toCraftOpenUrl(rawInput) {
       const val = String(rawInput || "").trim();
       if (!val) return "";
@@ -1329,12 +1511,12 @@
       return val;
     }
 
-    /* モーダル：フォルダ（既存ファイルを開く・登録＆新規作成） */
+    /* モーダル：フォルダ（既存リンク登録＆削除・新規作成） */
     function openFolderModal(folder) {
       function renderBody() {
         const docs = savedDocs[folder.id] || [];
         const listHtml = docs.length === 0
-          ? `<p class="empty-msg">よく使う既存ファイルを登録しておくと1タップで開けます。</p>`
+          ? `<p class="empty-msg">登録したリンクはカード内に直接表示されます。</p>`
           : docs.map(d => `
               <div class="saved-doc-row">
                 <a class="saved-doc-link" href="${escapeHtml(d.url)}">${escapeHtml(d.title)} ↗</a>
@@ -1346,12 +1528,12 @@
           <h3 class="modal-title">${folder.num} ${folder.name}</h3>
 
           <div class="sub-block">
-            <h4 class="sub-block-title">既存ファイルを開く</h4>
+            <h4 class="sub-block-title">カードに表示するリンク</h4>
             ${listHtml}
             <div style="margin-top:8px;">
-              <input type="text" class="modal-input" id="addDocTitle" placeholder="ファイル名（例：ハブページ）">
+              <input type="text" class="modal-input" id="addDocTitle" placeholder="表示名（例：ハブページ）">
               <input type="text" class="modal-input" id="addDocLink" placeholder="Craftでコピーしたリンク（URL）">
-              <button type="button" class="btn-secondary btn-full" id="saveDocBtn">＋ この端末に登録</button>
+              <button type="button" class="btn-secondary btn-full" id="saveDocBtn">＋ カードに追加</button>
             </div>
           </div>
 
@@ -1380,7 +1562,7 @@
           const title = document.getElementById("addDocTitle").value.trim();
           const rawLink = document.getElementById("addDocLink").value.trim();
           if (!title || !rawLink) {
-            showToast("ファイル名とリンクを入力してください");
+            showToast("表示名とリンクを入力してください");
             return;
           }
           const url = toCraftOpenUrl(rawLink);
@@ -1389,7 +1571,7 @@
           saveSavedDocs();
           renderFolders();
           renderBody();
-          showToast("ファイルを登録しました");
+          showToast("カードに追加しました");
         };
 
         document.getElementById("createDocBtn").onclick = () => {
@@ -1516,7 +1698,7 @@
       };
     }
 
-    /* モーダル：日別習慣記録 */
+    /* モーダル：日別習慣記録（選択中の習慣を強調） */
     function openHabitLogModal(key) {
       const labelMap = { full: "完璧", min: "最低限", "": "未達" };
       const clsMap = { full: "cycle-full", min: "cycle-min", "": "cycle-empty" };
@@ -1542,8 +1724,9 @@
             bodyHtml += `<div class="habit-cat">${escapeHtml(cat)}</div>`;
             grouped[cat].forEach(h => {
               const st = dayLog[h.name] || "";
+              const isSel = h.name === selectedHabit;
               bodyHtml += `
-                <div class="habit-row">
+                <div class="habit-row ${isSel ? "selected" : ""}">
                   <div class="habit-info">
                     <span class="habit-name">${escapeHtml(h.name)}</span>
                     <span class="habit-min">サブ目標：${escapeHtml(h.minGoal || "—")}</span>
@@ -1599,11 +1782,11 @@
       renderBody();
     }
 
-    /* モーダル：設定（パスコード＆GAS URL） */
+    /* モーダル：設定 */
     function openSettingModal(force) {
       openModal(`
         <h3 class="modal-title">連携設定</h3>
-        <p class="modal-desc">GASの1行目に設定したパスコードと、WebアプリURLを設定します。</p>
+        <p class="modal-desc">GASのパスコードと、ウェブアプリURLを設定します。</p>
         <label class="field-label">パスコード</label>
         <input type="password" class="modal-input" id="passInput" value="${escapeHtml(getPasscode())}" placeholder="英数字">
         <label class="field-label">GAS WebアプリURL</label>
@@ -1639,6 +1822,11 @@
       showDone = !showDone;
       renderTasks();
     };
+    document.getElementById("habitSelect").onchange = (e) => {
+      selectedHabit = e.target.value;
+      localStorage.setItem(HABIT_SELECT_KEY, selectedHabit);
+      renderCalendar();
+    };
     document.getElementById("openTodayHabitsBtn").onclick = () => {
       haptic();
       openHabitLogModal(dateKey(new Date()));
@@ -1646,7 +1834,9 @@
 
     updateClock();
     setInterval(updateClock, 15000);
+    fetchWeather();
     renderTasks();
+    renderHabitSelect();
     renderCalendar();
     renderFolders();
     fetchAllData(true);
