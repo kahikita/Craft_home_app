@@ -11,21 +11,30 @@
   <title>Craft Home</title>
   <style>
     :root {
-      --paper: #FAF8F2;
-      --grid: rgba(180, 172, 156, 0.22);
-      --card: #FFFFFF;
-      --text: #2F3136;
-      --sub: #747880;
-      --border: #E6E2D8;
+      --paper: #FAF7F0;
+      --grid: rgba(185, 176, 158, 0.24);
+      --surface: #FFFFFF;
+      --text: #2C2F36;
+      --sub: #767A82;
+      --border: #E5DFD3;
       --navy: #33415C;
-      --tape-task: #5C728A;
-      --tape-tracker: #6B8E78;
-      --state-green: #6A9E78;
-      --state-orange: #D99B52;
+
+      /* タスク表に寄せたパステル＆マステ配色 */
+      --task-bg: #EBF3FB;
+      --task-border: #D2E3F4;
+      --task-tape: #73A2D8;
+
+      --tracker-bg: #E9F6EF;
+      --tracker-border: #CCE6D8;
+      --tracker-tape: #6EBC95;
+
+      --state-green: #4F9A72;
+      --state-orange: #D99748;
       --state-gray: #D5D2CA;
-      --pri-high: #C86D5B;
-      --pri-mid: #C99A4E;
-      --pri-low: #8D96A3;
+
+      --pri-high-bg: #D97A73;
+      --pri-mid-bg: #C89B4E;
+      --pri-low-bg: #8E97A4;
     }
 
     * {
@@ -47,28 +56,14 @@
       justify-content: center;
     }
 
-    .notebook-shell {
-      position: relative;
+    .shell {
       width: 100%;
       max-width: 500px;
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px 36px 38px;
+      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px 40px;
     }
 
-    .ring-gutter {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: max(0px, calc(50% - 250px));
-      width: 26px;
-      pointer-events: none;
-      background-image: radial-gradient(circle at 13px 18px, #CFCAC0 4.5px, #E8E4DA 5.5px, transparent 6px);
-      background-size: 26px 36px;
-      background-repeat: repeat-y;
-      border-right: 1px solid rgba(180, 172, 156, 0.35);
-      z-index: 2;
-    }
-
+    /* ヘッダー（タスク表寄せ） */
     .top-bar {
       display: flex;
       align-items: center;
@@ -80,21 +75,24 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
     }
 
     .brand-mark {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       background: var(--navy);
       color: #FFF;
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: 700;
       display: grid;
       place-items: center;
+    }
+
+    .brand-title {
+      font-size: 18px;
       font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     .top-actions {
@@ -102,20 +100,19 @@
       gap: 6px;
     }
 
-    .icon-btn {
+    .pill-btn {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: #FFF;
       color: var(--text);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
+    .pill-btn:active { transform: scale(0.96); }
 
     .sync-dot {
       display: inline-block;
@@ -129,16 +126,16 @@
 
     .sync-dot.ok { background: var(--state-green); }
     .sync-dot.busy { background: var(--state-orange); }
-    .sync-dot.err { background: var(--pri-high); }
+    .sync-dot.err { background: var(--pri-high-bg); }
 
+    /* 時計 */
     .clock-box {
       text-align: center;
-      margin: 4px 0 18px;
+      margin: 4px 0 16px;
     }
 
-    .date-label {
-      font-size: 14px;
-      font-weight: 600;
+    .greeting-label {
+      font-size: 12px;
       color: var(--sub);
       margin-bottom: 2px;
     }
@@ -147,17 +144,19 @@
       font-size: 46px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.08;
+      line-height: 1.06;
       font-variant-numeric: tabular-nums;
-      color: var(--text);
+      color: var(--navy);
     }
 
-    .greeting-label {
+    .date-label {
       font-size: 13px;
+      font-weight: 600;
       color: var(--sub);
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
+    /* デイリーノート */
     .daily-btn {
       display: flex;
       align-items: center;
@@ -175,15 +174,14 @@
       transition: transform 0.12s ease;
     }
 
-    .daily-btn:active {
-      transform: scale(0.98);
-    }
+    .daily-btn:active { transform: scale(0.98); }
 
     .daily-sub {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.8);
     }
 
+    /* タスク & トラッカー（ブルー × ミント） */
     .cards-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -194,27 +192,40 @@
 
     .card {
       position: relative;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px 12px 12px;
-      box-shadow: 0 3px 10px rgba(47, 49, 54, 0.04);
+      box-shadow: 0 3px 10px rgba(44, 47, 54, 0.04);
+    }
+
+    .card-task {
+      background: var(--task-bg);
+      border: 1px solid var(--task-border);
+    }
+
+    .card-tracker {
+      background: var(--tracker-bg);
+      border: 1px solid var(--tracker-border);
     }
 
     .tape {
       position: absolute;
       top: -9px;
       left: 50%;
-      transform: translateX(-50%) rotate(-1.5deg);
-      width: 56px;
+      width: 58px;
       height: 16px;
       border-radius: 2px;
-      opacity: 0.92;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
-    .tape-task { background: var(--tape-task); }
-    .tape-tracker { background: var(--tape-tracker); transform: translateX(-50%) rotate(1.5deg); }
+    .tape-task {
+      background: var(--task-tape);
+      transform: translateX(-50%) rotate(-1.5deg);
+    }
+
+    .tape-tracker {
+      background: var(--tracker-tape);
+      transform: translateX(-50%) rotate(1.5deg);
+    }
 
     .card-head {
       display: flex;
@@ -234,39 +245,35 @@
       border-radius: 6px;
       padding: 2px 4px;
       margin-left: -4px;
-      transition: background 0.12s ease, opacity 0.12s ease;
     }
 
-    .card-title-link:active {
-      background: #F2F0EA;
-      opacity: 0.75;
-    }
+    .card-title-link:active { opacity: 0.7; }
 
     .card-title-arrow {
       font-size: 11px;
       color: var(--sub);
-      font-weight: 600;
     }
 
     .mini-action {
-      border: none;
-      background: #F2F0EA;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.82);
       color: var(--text);
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 3px 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
+    /* タスクリスト */
     .task-list {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 210px;
+      gap: 9px;
+      max-height: 215px;
       overflow-y: auto;
     }
 
@@ -274,7 +281,7 @@
       display: flex;
       align-items: flex-start;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.35;
       cursor: pointer;
       transition: opacity 0.2s ease;
@@ -292,7 +299,7 @@
       height: 16px;
       margin-top: 2px;
       border-radius: 5px;
-      border: 1.5px solid #9DA3AE;
+      border: 1.5px solid #8DA8C4;
       display: grid;
       place-items: center;
       font-size: 10px;
@@ -301,8 +308,8 @@
     }
 
     .task-item.done .task-check {
-      background: var(--tape-task);
-      border-color: var(--tape-task);
+      background: var(--task-tape);
+      border-color: var(--task-tape);
     }
 
     .task-body {
@@ -310,35 +317,37 @@
       flex: 1;
     }
 
+    .pri-pill {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #FFF;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+
+    .pri-高 { background: var(--pri-high-bg); }
+    .pri-中 { background: var(--pri-mid-bg); }
+    .pri-低 { background: var(--pri-low-bg); }
+
     .task-name {
       display: block;
+      font-weight: 600;
       word-break: break-word;
     }
 
-    .task-meta {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 2px;
+    .task-due {
+      display: block;
       font-size: 10px;
       color: var(--sub);
+      margin-top: 1px;
     }
-
-    .pri-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .pri-高 { background: var(--pri-high); }
-    .pri-中 { background: var(--pri-mid); }
-    .pri-低 { background: var(--pri-low); }
 
     .task-footer {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px dashed rgba(115, 162, 216, 0.45);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -353,12 +362,24 @@
       cursor: pointer;
     }
 
-    .cal-month {
+    .sub-count {
       font-size: 11px;
       font-weight: 600;
       color: var(--sub);
     }
 
+    .sync-alert {
+      font-size: 11px;
+      color: #A64D47;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #EBC6C3;
+      border-radius: 8px;
+      padding: 7px 8px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    /* シンプル○トラッカー（日付数字なし） */
     .cal-weekdays,
     .cal-grid {
       display: grid;
@@ -368,41 +389,55 @@
     }
 
     .cal-weekdays {
-      margin-bottom: 4px;
-      font-size: 9px;
+      margin-bottom: 6px;
+      font-size: 9.5px;
       color: var(--sub);
       font-weight: 600;
     }
 
-    .cal-day {
+    .cal-cell {
       aspect-ratio: 1;
-      border-radius: 5px;
-      font-size: 10px;
-      font-weight: 600;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      padding: 0;
       display: grid;
       place-items: center;
       cursor: pointer;
-      border: 1px solid transparent;
-      background: #F4F2EC;
-      color: var(--text);
-      padding: 0;
+      position: relative;
       transition: transform 0.1s ease;
     }
 
-    .cal-day:active { transform: scale(0.9); }
-    .cal-day.empty { background: transparent; cursor: default; }
-    .cal-day.lvl-1 { background: #E3EFE6; color: #36573F; }
-    .cal-day.lvl-2 { background: #B8D9C1; color: #274530; }
-    .cal-day.lvl-3 { background: #6A9E78; color: #FFFFFF; }
-    .cal-day.today {
-      border-color: var(--navy);
-      box-shadow: inset 0 0 0 1px var(--navy);
+    .cal-cell:active { transform: scale(0.88); }
+    .cal-cell.empty { cursor: default; }
+
+    .mark-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(110, 145, 126, 0.34);
+    }
+
+    .mark-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--state-green);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .mark-circle.min {
+      border-color: var(--state-orange);
+    }
+
+    .cal-cell.today {
+      background: rgba(51, 65, 92, 0.11);
     }
 
     .tracker-summary {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px dashed rgba(110, 188, 149, 0.5);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -410,6 +445,7 @@
       color: var(--sub);
     }
 
+    /* フォルダセクション（白ルーズリーフ風） */
     .section-head {
       display: flex;
       align-items: center;
@@ -423,58 +459,117 @@
       color: var(--text);
     }
 
+    .section-hint {
+      font-size: 11px;
+      color: var(--sub);
+    }
+
     .folder-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .folder-btn {
+    .folder-card {
+      position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      min-height: 68px;
-      padding: 12px 13px;
-      background: var(--card);
+      min-height: 82px;
+      padding: 10px 11px 10px 30px;
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 19px,
+        rgba(185, 176, 158, 0.22) 19px,
+        rgba(185, 176, 158, 0.22) 20px
+      );
       border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
+      border-left: 4px solid var(--accent);
       border-radius: 12px;
       text-align: left;
       cursor: pointer;
       color: var(--text);
-      box-shadow: 0 2px 6px rgba(47, 49, 54, 0.03);
-      transition: transform 0.1s ease, background 0.1s ease;
+      box-shadow: 0 2px 6px rgba(44, 47, 54, 0.04);
+      transition: transform 0.1s ease, background-color 0.1s ease;
     }
 
-    .folder-btn:active {
+    .folder-card:active {
       transform: scale(0.97);
-      background: #F3F1EA;
+      background-color: #F7F4EC;
     }
 
-    .folder-meta {
+    /* カード左端の小さいリング穴と縦罫線 */
+    .folder-card::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 7px;
+      width: 10px;
+      background-image: radial-gradient(circle at 5px 7px, #E4DFD4 3px, #CFC9BC 3.5px, transparent 4px);
+      background-size: 10px 16px;
+      background-repeat: repeat-y;
+      pointer-events: none;
+    }
+
+    .folder-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 22px;
+      width: 1px;
+      background: rgba(212, 165, 165, 0.35);
+      pointer-events: none;
+    }
+
+    .folder-top {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
     }
 
-    .folder-num {
+    .folder-pill {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFF;
       font-size: 11px;
       font-weight: 700;
-      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .folder-name {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.25;
+    .folder-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--sub);
     }
 
-    .folder-plus {
-      font-size: 18px;
-      color: #9DA3AE;
-      font-weight: 400;
+    .folder-file-count {
+      font-weight: 600;
     }
 
+    .folder-action-tag {
+      font-size: 10.5px;
+      color: var(--sub);
+      background: #F4F1EA;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* モーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -482,7 +577,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 50;
     }
 
@@ -490,8 +585,8 @@
 
     .modal-box {
       width: 100%;
-      max-width: 390px;
-      max-height: 82vh;
+      max-width: 400px;
+      max-height: 84vh;
       overflow-y: auto;
       background: var(--paper);
       border: 1px solid var(--border);
@@ -530,13 +625,61 @@
       background: #FFF;
       font-size: 14px;
       color: var(--text);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       outline: none;
     }
 
     .modal-input:focus,
     .modal-select:focus {
       border-color: var(--navy);
+    }
+
+    .sub-block {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .saved-doc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #FAF7F0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 6px;
+    }
+
+    .saved-doc-link {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .saved-doc-del {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
     }
 
     .detail-box {
@@ -554,6 +697,7 @@
     .badge-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 10px;
       font-size: 12px;
@@ -585,7 +729,7 @@
     .btn-primary {
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -599,6 +743,10 @@
     .btn-primary {
       background: var(--navy);
       color: #FFF;
+    }
+
+    .btn-full {
+      width: 100%;
     }
 
     .habit-cat {
@@ -710,29 +858,27 @@
     .empty-msg {
       font-size: 12px;
       color: var(--sub);
-      padding: 8px 0;
+      padding: 4px 0;
     }
   </style>
 </head>
 <body>
-  <div class="ring-gutter" aria-hidden="true"></div>
-
-  <main class="notebook-shell">
+  <main class="shell">
     <div class="top-bar">
       <div class="brand">
         <span class="brand-mark">C</span>
-        <span>Craft Home</span>
+        <span class="brand-title">Craft Home</span>
       </div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="syncBtn"><span class="sync-dot" id="syncDot"></span>同期</button>
-        <button type="button" class="icon-btn" id="settingBtn">設定</button>
+        <button type="button" class="pill-btn" id="syncBtn"><span class="sync-dot" id="syncDot"></span>同期</button>
+        <button type="button" class="pill-btn" id="settingBtn">設定</button>
       </div>
     </div>
 
     <section class="clock-box">
-      <div class="date-label" id="dateLabel"></div>
-      <div class="time-label" id="timeLabel">--:--</div>
       <div class="greeting-label" id="greetingLabel"></div>
+      <div class="time-label" id="timeLabel">--:--</div>
+      <div class="date-label" id="dateLabel"></div>
     </section>
 
     <a class="daily-btn" id="dailyBtn" href="#">
@@ -741,7 +887,8 @@
     </a>
 
     <section class="cards-row">
-      <article class="card">
+      <!-- タスクカード（ブルー） -->
+      <article class="card card-task">
         <div class="tape tape-task" aria-hidden="true"></div>
         <div class="card-head">
           <a class="card-title-link" id="taskAppLink" href="#" target="_blank" rel="noopener noreferrer">
@@ -750,21 +897,23 @@
           </a>
           <button type="button" class="mini-action" id="addTaskBtn">＋</button>
         </div>
+        <div id="syncErrorBox" class="sync-alert" style="display:none;"></div>
         <ul class="task-list" id="taskList"></ul>
         <div class="task-footer">
           <button type="button" class="text-toggle" id="toggleDoneBtn">完了を表示</button>
-          <span class="cal-month" id="taskCount">残り 0</span>
+          <span class="sub-count" id="taskCount">残り 0</span>
         </div>
       </article>
 
-      <article class="card">
+      <!-- トラッカーカード（ミント・○表示） -->
+      <article class="card card-tracker">
         <div class="tape tape-tracker" aria-hidden="true"></div>
         <div class="card-head">
           <a class="card-title-link" id="trackerAppLink" href="#" target="_blank" rel="noopener noreferrer">
             <span>トラッカー</span>
             <span class="card-title-arrow">↗</span>
           </a>
-          <span class="cal-month" id="calMonthLabel"></span>
+          <span class="sub-count" id="calMonthLabel"></span>
         </div>
         <div class="cal-weekdays">
           <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
@@ -777,9 +926,10 @@
       </article>
     </section>
 
+    <!-- フォルダセクション（白ルーズリーフ風） -->
     <section>
       <div class="section-head">
-        <span class="section-label">フォルダ別 新規作成</span>
+        <span class="section-label">フォルダ（開く・新規作成）</span>
       </div>
       <div class="folder-grid" id="folderGrid"></div>
     </section>
@@ -795,22 +945,34 @@
   </div>
 
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbwSxLDXWD3vtRfSqOXlgqrbr9XbiXSHJp2fneMzkkTp6_Ym6lo4bzrqH-osDk9I97iV6g/exec";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwSxLDXWD3vtRfSqOXlgqrbr9XbiXSHJp2fneMzkkTp6_Ym6lo4bzrqH-osDk9I97iV6g/exec";
     const SPACE_ID = "40b2e013-3e61-d2c7-afd7-1c68af74a664";
+
     const PASS_KEY = "craft_home_gas_passcode";
+    const URL_KEY = "craft_home_gas_url";
     const CACHE_KEY = "craft_home_gas_cache";
+    const DOCS_KEY = "craft_home_saved_docs_v1";
 
     const FOLDERS = [
-      { num: "01", name: "仕事・専門", id: "AC165974-13DB-4BD7-8854-C4DD875BFBCB", color: "#52658F" },
-      { num: "02", name: "英語", id: "5e54984f-c34f-05d8-753d-21ee7d7b2330", color: "#BFA688" },
-      { num: "03", name: "ライフ・趣味", id: "35CFE790-6890-40C7-8CDF-78C2F6738E46", color: "#BF755E" },
-      { num: "04", name: "ADHD・習慣", id: "FEBB8D2B-9E3F-4A8F-8D9A-C12AE9BD955E", color: "#3C485E" },
-      { num: "05", name: "読書", id: "FB296EF5-529A-4995-AC0B-96ABDD3CC247", color: "#C29C4D" },
-      { num: "99", name: "メモ・ガイド", id: "CC2CA09C-1634-40E8-A31E-D7B111BCA931", color: "#85817B" }
+      { num: "01", name: "仕事・専門", id: "AC165974-13DB-4BD7-8854-C4DD875BFBCB", color: "#4D648D" },
+      { num: "02", name: "英語", id: "5e54984f-c34f-05d8-753d-21ee7d7b2330", color: "#B89B7A" },
+      { num: "03", name: "ライフ・趣味", id: "35CFE790-6890-40C7-8CDF-78C2F6738E46", color: "#C27560" },
+      { num: "04", name: "ADHD・習慣", id: "FEBB8D2B-9E3F-4A8F-8D9A-C12AE9BD955E", color: "#3D4C66" },
+      { num: "05", name: "読書", id: "FB296EF5-529A-4995-AC0B-96ABDD3CC247", color: "#C29B47" },
+      { num: "99", name: "メモ・ガイド", id: "CC2CA09C-1634-40E8-A31E-D7B111BCA931", color: "#807D77" }
     ];
 
     let appData = loadCache();
+    let savedDocs = loadSavedDocs();
     let showDone = false;
+
+    function getGasUrl() {
+      return localStorage.getItem(URL_KEY) || DEFAULT_GAS_URL;
+    }
+
+    function getPasscode() {
+      return localStorage.getItem(PASS_KEY) || "";
+    }
 
     function loadCache() {
       try {
@@ -824,13 +986,28 @@
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(appData)); } catch {}
     }
 
-    function getPasscode() {
-      return localStorage.getItem(PASS_KEY) || "";
+    function loadSavedDocs() {
+      try {
+        const raw = localStorage.getItem(DOCS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return {}; // { [folderId]: [{ id, title, url }] }
     }
 
-    function setSyncState(mode) {
+    function saveSavedDocs() {
+      try { localStorage.setItem(DOCS_KEY, JSON.stringify(savedDocs)); } catch {}
+    }
+
+    function setSyncState(mode, errorMsg) {
       const dot = document.getElementById("syncDot");
       dot.className = "sync-dot" + (mode ? " " + mode : "");
+      const box = document.getElementById("syncErrorBox");
+      if (errorMsg) {
+        box.textContent = errorMsg;
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
     }
 
     function haptic() {
@@ -873,7 +1050,7 @@
     }
 
     function launchConfetti(x, y) {
-      const colors = ["#6A9E78", "#D99B52", "#5C728A", "#BF755E", "#C29C4D"];
+      const colors = ["#4F9A72", "#D99748", "#73A2D8", "#D97A73", "#C29B47"];
       for (let i = 0; i < 18; i++) {
         const p = document.createElement("span");
         p.className = "confetti-piece";
@@ -889,50 +1066,70 @@
       }
     }
 
+    /* GAS通信（原因診断つき） */
+    async function parseGasResponse(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        if (text.includes("<!DOCTYPE") || text.includes("<html")) {
+          throw new Error("GASから画面HTMLが返りました。GASを「新バージョン」かつ「全員」で再デプロイしたか確認してください。");
+        }
+        throw new Error("GASの応答形式が不正です。");
+      }
+    }
+
     async function fetchAllData(silent) {
       const key = getPasscode();
+      const url = getGasUrl();
       if (!key) {
-        openPasscodeModal(true);
+        setSyncState("err", "右上の「設定」からパスコードを入力してください。");
+        openSettingModal(true);
         return;
       }
-      setSyncState("busy");
+      setSyncState("busy", "");
       try {
-        const res = await fetch(`${GAS_URL}?api=1&key=${encodeURIComponent(key)}`, { cache: "no-store" });
-        const json = await res.json();
+        const res = await fetch(`${url}?api=1&key=${encodeURIComponent(key)}`, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store"
+        });
+        const json = await parseGasResponse(res);
         if (!json.ok) {
-          setSyncState("err");
+          setSyncState("err", json.error || "同期エラー");
           showToast(json.error || "同期エラー");
-          if (String(json.error || "").includes("パスコード")) openPasscodeModal(true);
           return;
         }
         applyServerData(json);
-        setSyncState("ok");
+        setSyncState("ok", "");
         if (!silent) showToast("同期しました");
-      } catch {
-        setSyncState("err");
-        showToast("通信に失敗しました");
+      } catch (err) {
+        setSyncState("err", err.message || "通信に失敗しました。GASの公開設定（全員）とURLを確認してください。");
+        if (!silent) showToast("同期に失敗しました");
       }
     }
 
     async function postAction(payload) {
       const key = getPasscode();
+      const url = getGasUrl();
       if (!key) {
-        openPasscodeModal(true);
-        throw new Error("no key");
+        openSettingModal(true);
+        throw new Error("パスコード未設定");
       }
-      setSyncState("busy");
-      const res = await fetch(GAS_URL, {
+      setSyncState("busy", "");
+      const res = await fetch(url, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ ...payload, key })
       });
-      const json = await res.json();
+      const json = await parseGasResponse(res);
       if (!json.ok) {
-        setSyncState("err");
+        setSyncState("err", json.error || "更新エラー");
         throw new Error(json.error || "更新エラー");
       }
       applyServerData(json);
-      setSyncState("ok");
+      setSyncState("ok", "");
       return json;
     }
 
@@ -986,16 +1183,14 @@
           const li = document.createElement("li");
           li.className = `task-item ${isDone ? "done" : ""}`;
           const pri = task.priority || "中";
+          const priText = pri === "高" ? "重要：高" : pri === "低" ? "重要：低" : "重要：中";
           const dueShort = task.due ? task.due.replace(/^\d{4}[\/-]/, "") : "";
           li.innerHTML = `
             <span class="task-check">${isDone ? "✓" : ""}</span>
             <span class="task-body">
+              <span class="pri-pill pri-${escapeHtml(pri)}">${priText}</span>
               <span class="task-name">${escapeHtml(task.name)}</span>
-              <span class="task-meta">
-                <span class="pri-dot pri-${escapeHtml(pri)}"></span>
-                <span>${escapeHtml(pri)}</span>
-                ${dueShort ? `<span>・${escapeHtml(dueShort)}</span>` : ""}
-              </span>
+              ${dueShort ? `<span class="task-due">期限 ${escapeHtml(dueShort)}</span>` : ""}
             </span>
           `;
           li.addEventListener("click", () => {
@@ -1010,6 +1205,7 @@
       document.getElementById("toggleDoneBtn").textContent = showDone ? "完了を隠す" : "完了を表示";
     }
 
+    /* トラッカー（日付なし・○表示） */
     function buildLogMap() {
       const map = {};
       (appData.habitData.logs || []).forEach(log => {
@@ -1038,30 +1234,33 @@
 
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement("div");
-        empty.className = "cal-day empty";
+        empty.className = "cal-cell empty";
         grid.appendChild(empty);
       }
-
-      const maxScore = Math.max(habits.length * 2, 1);
 
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${year}/${String(month + 1).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
         const dayLog = logMap[key] || {};
-        const score = habits.reduce((sum, h) => {
-          const st = dayLog[h.name];
-          return sum + (st === "full" ? 2 : st === "min" ? 1 : 0);
-        }, 0);
-        const ratio = score / maxScore;
+        let hasFull = false;
+        let hasMin = false;
+        habits.forEach(h => {
+          if (dayLog[h.name] === "full") hasFull = true;
+          else if (dayLog[h.name] === "min") hasMin = true;
+        });
 
         const cell = document.createElement("button");
         cell.type = "button";
-        cell.className = "cal-day";
-        if (ratio >= 0.75) cell.classList.add("lvl-3");
-        else if (ratio >= 0.35) cell.classList.add("lvl-2");
-        else if (score > 0) cell.classList.add("lvl-1");
-        if (key === todayStr) cell.classList.add("today");
+        cell.className = "cal-cell" + (key === todayStr ? " today" : "");
+        cell.setAttribute("aria-label", `${month + 1}月${d}日`);
 
-        cell.textContent = d;
+        if (hasFull) {
+          cell.innerHTML = `<span class="mark-circle"></span>`;
+        } else if (hasMin) {
+          cell.innerHTML = `<span class="mark-circle min"></span>`;
+        } else {
+          cell.innerHTML = `<span class="mark-dot"></span>`;
+        }
+
         cell.addEventListener("click", () => {
           haptic();
           openHabitLogModal(key);
@@ -1074,29 +1273,34 @@
       document.getElementById("todayProgress").textContent = `今日 ${achieved}/${habits.length}`;
     }
 
+    /* フォルダカード描画（白ルーズリーフ風） */
     function renderFolders() {
       const grid = document.getElementById("folderGrid");
       grid.innerHTML = "";
       FOLDERS.forEach(folder => {
+        const docs = savedDocs[folder.id] || [];
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "folder-btn";
+        btn.className = "folder-card";
         btn.style.setProperty("--accent", folder.color);
         btn.innerHTML = `
-          <span class="folder-meta">
-            <span class="folder-num">${folder.num}</span>
-            <span class="folder-name">${folder.name}</span>
-          </span>
-          <span class="folder-plus">＋</span>
+          <div class="folder-top">
+            <span class="folder-pill">${folder.num} ${folder.name}</span>
+          </div>
+          <div class="folder-bottom">
+            <span class="folder-file-count">${docs.length > 0 ? `登録 ${docs.length}件` : "未登録"}</span>
+            <span class="folder-action-tag">開く / ＋</span>
+          </div>
         `;
         btn.addEventListener("click", () => {
           haptic();
-          openCreateDocModal(folder);
+          openFolderModal(folder);
         });
         grid.appendChild(btn);
       });
     }
 
+    /* モーダル制御 */
     const backdrop = document.getElementById("modalBackdrop");
     const modalBox = document.getElementById("modalBox");
 
@@ -1113,6 +1317,95 @@
       if (e.target === backdrop) closeModal();
     });
 
+    /* Craftリンク変換（コピーしたURLやblockIdをアプリ直開きに変換） */
+    function toCraftOpenUrl(rawInput) {
+      const val = String(rawInput || "").trim();
+      if (!val) return "";
+      if (val.startsWith("craftdocs://")) return val;
+      const match = val.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
+      if (match) {
+        return `craftdocs://open?spaceId=${SPACE_ID}&blockId=${match[0]}`;
+      }
+      return val;
+    }
+
+    /* モーダル：フォルダ（既存ファイルを開く・登録＆新規作成） */
+    function openFolderModal(folder) {
+      function renderBody() {
+        const docs = savedDocs[folder.id] || [];
+        const listHtml = docs.length === 0
+          ? `<p class="empty-msg">よく使う既存ファイルを登録しておくと1タップで開けます。</p>`
+          : docs.map(d => `
+              <div class="saved-doc-row">
+                <a class="saved-doc-link" href="${escapeHtml(d.url)}">${escapeHtml(d.title)} ↗</a>
+                <button type="button" class="saved-doc-del" data-did="${escapeHtml(d.id)}">削除</button>
+              </div>
+            `).join("");
+
+        openModal(`
+          <h3 class="modal-title">${folder.num} ${folder.name}</h3>
+
+          <div class="sub-block">
+            <h4 class="sub-block-title">既存ファイルを開く</h4>
+            ${listHtml}
+            <div style="margin-top:8px;">
+              <input type="text" class="modal-input" id="addDocTitle" placeholder="ファイル名（例：ハブページ）">
+              <input type="text" class="modal-input" id="addDocLink" placeholder="Craftでコピーしたリンク（URL）">
+              <button type="button" class="btn-secondary btn-full" id="saveDocBtn">＋ この端末に登録</button>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <h4 class="sub-block-title">このフォルダに新規作成</h4>
+            <input type="text" class="modal-input" id="newDocTitle" placeholder="タイトル（空欄でも作成可）">
+            <button type="button" class="btn-primary btn-full" id="createDocBtn">Craftで新規作成</button>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="mClose">閉じる</button>
+          </div>
+        `);
+
+        modalBox.querySelectorAll(".saved-doc-del").forEach(btn => {
+          btn.onclick = () => {
+            const did = btn.dataset.did;
+            savedDocs[folder.id] = (savedDocs[folder.id] || []).filter(d => d.id !== did);
+            saveSavedDocs();
+            renderFolders();
+            renderBody();
+          };
+        });
+
+        document.getElementById("saveDocBtn").onclick = () => {
+          const title = document.getElementById("addDocTitle").value.trim();
+          const rawLink = document.getElementById("addDocLink").value.trim();
+          if (!title || !rawLink) {
+            showToast("ファイル名とリンクを入力してください");
+            return;
+          }
+          const url = toCraftOpenUrl(rawLink);
+          if (!savedDocs[folder.id]) savedDocs[folder.id] = [];
+          savedDocs[folder.id].push({ id: `d_${Date.now()}`, title, url });
+          saveSavedDocs();
+          renderFolders();
+          renderBody();
+          showToast("ファイルを登録しました");
+        };
+
+        document.getElementById("createDocBtn").onclick = () => {
+          const title = encodeURIComponent(document.getElementById("newDocTitle").value.trim());
+          closeModal();
+          window.location.href =
+            `craftdocs://createdocument?spaceId=${SPACE_ID}&title=${title}&content=&folderId=${folder.id}`;
+        };
+
+        document.getElementById("mClose").onclick = closeModal;
+      }
+
+      renderBody();
+    }
+
+    /* モーダル：タスク詳細・完了確認 */
     function openTaskActionModal(task) {
       const isDone = task.status === "完了";
       const fromLabel = isDone ? "完了" : (task.status || "未着手");
@@ -1176,6 +1469,7 @@
       }
     }
 
+    /* モーダル：タスク追加 */
     function openAddTaskModal() {
       openModal(`
         <h3 class="modal-title">タスクを追加</h3>
@@ -1222,6 +1516,7 @@
       };
     }
 
+    /* モーダル：日別習慣記録 */
     function openHabitLogModal(key) {
       const labelMap = { full: "完璧", min: "最低限", "": "未達" };
       const clsMap = { full: "cycle-full", min: "cycle-min", "": "cycle-empty" };
@@ -1241,7 +1536,7 @@
 
         let bodyHtml = "";
         if (habits.length === 0) {
-          bodyHtml = `<p class="empty-msg">習慣が登録されていません</p>`;
+          bodyHtml = `<p class="empty-msg">習慣データがありません。同期設定を確認してください。</p>`;
         } else {
           Object.keys(grouped).forEach(cat => {
             bodyHtml += `<div class="habit-cat">${escapeHtml(cat)}</div>`;
@@ -1304,33 +1599,15 @@
       renderBody();
     }
 
-    function openCreateDocModal(folder) {
-      openModal(`
-        <h3 class="modal-title">${folder.num} ${folder.name} に新規作成</h3>
-        <p class="modal-desc">タイトルは空欄のままでも作成できます。</p>
-        <input type="text" class="modal-input" id="newDocTitle" placeholder="ページタイトル">
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
-          <button type="button" class="btn-primary" id="mConfirm">Craftで作成</button>
-        </div>
-      `);
-      const input = document.getElementById("newDocTitle");
-      setTimeout(() => input.focus(), 50);
-      document.getElementById("mCancel").onclick = closeModal;
-      document.getElementById("mConfirm").onclick = () => {
-        const title = encodeURIComponent(input.value.trim());
-        closeModal();
-        window.location.href =
-          `craftdocs://createdocument?spaceId=${SPACE_ID}&title=${title}&content=&folderId=${folder.id}`;
-      };
-    }
-
-    function openPasscodeModal(force) {
+    /* モーダル：設定（パスコード＆GAS URL） */
+    function openSettingModal(force) {
       openModal(`
         <h3 class="modal-title">連携設定</h3>
-        <p class="modal-desc">GASの1行目に設定したパスコードを入力してください。</p>
+        <p class="modal-desc">GASの1行目に設定したパスコードと、WebアプリURLを設定します。</p>
         <label class="field-label">パスコード</label>
         <input type="password" class="modal-input" id="passInput" value="${escapeHtml(getPasscode())}" placeholder="英数字">
+        <label class="field-label">GAS WebアプリURL</label>
+        <input type="url" class="modal-input" id="urlInput" value="${escapeHtml(getGasUrl())}">
         <div class="modal-actions">
           ${force ? "" : `<button type="button" class="btn-secondary" id="mCancel">閉じる</button>`}
           <button type="button" class="btn-primary" id="mSave">保存して同期</button>
@@ -1338,20 +1615,25 @@
       `);
       if (!force) document.getElementById("mCancel").onclick = closeModal;
       document.getElementById("mSave").onclick = () => {
-        const val = document.getElementById("passInput").value.trim();
-        if (!val) return;
-        localStorage.setItem(PASS_KEY, val);
+        const pass = document.getElementById("passInput").value.trim();
+        const url = document.getElementById("urlInput").value.trim();
+        if (!pass || !url) return;
+        localStorage.setItem(PASS_KEY, pass);
+        localStorage.setItem(URL_KEY, url);
+        document.getElementById("taskAppLink").href = url;
+        document.getElementById("trackerAppLink").href = url;
         closeModal();
         fetchAllData(false);
       };
     }
 
+    /* 初期化 */
     document.getElementById("dailyBtn").href =
       `craftdocs://openByQuery?query=today&spaceId=${SPACE_ID}`;
-    document.getElementById("taskAppLink").href = GAS_URL;
-    document.getElementById("trackerAppLink").href = GAS_URL;
+    document.getElementById("taskAppLink").href = getGasUrl();
+    document.getElementById("trackerAppLink").href = getGasUrl();
     document.getElementById("syncBtn").onclick = () => { haptic(); fetchAllData(false); };
-    document.getElementById("settingBtn").onclick = () => { haptic(); openPasscodeModal(false); };
+    document.getElementById("settingBtn").onclick = () => { haptic(); openSettingModal(false); };
     document.getElementById("addTaskBtn").onclick = () => { haptic(); openAddTaskModal(); };
     document.getElementById("toggleDoneBtn").onclick = () => {
       showDone = !showDone;
