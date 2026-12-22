@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Craft Home">
-  <link rel="apple-touch-icon" href="icon.png">
-  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png?v=3">
+  <link rel="icon" href="icon.png?v=3">
   <title>Craft Home</title>
   <style>
     :root {
@@ -710,20 +710,30 @@
     }
 
     .modal-input,
-    .modal-select {
+    .modal-select,
+    .modal-textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #FFF;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--text);
       margin-bottom: 10px;
       outline: none;
+      font-family: inherit;
+    }
+
+    .modal-textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-size: 11.5px;
+      line-height: 1.4;
     }
 
     .modal-input:focus,
-    .modal-select:focus {
+    .modal-select:focus,
+    .modal-textarea:focus {
       border-color: var(--charcoal);
     }
 
@@ -740,6 +750,13 @@
       font-weight: 700;
       color: var(--text);
       margin: 0 0 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .saved-doc-row {
@@ -1799,6 +1816,7 @@
     }
 
     function openSettingModal(force) {
+      const jsonText = JSON.stringify(savedDocs, null, 2);
       openModal(`
         <h3 class="modal-title">連携設定</h3>
         <p class="modal-desc">GASのパスコードと、ウェブアプリURLを設定します。</p>
@@ -1806,12 +1824,77 @@
         <input type="password" class="modal-input" id="passInput" value="${escapeHtml(getPasscode())}" placeholder="英数字">
         <label class="field-label">GAS WebアプリURL</label>
         <input type="url" class="modal-input" id="urlInput" value="${escapeHtml(getGasUrl())}">
+
+        <div class="sub-block">
+          <h4 class="sub-block-title">Craftリンクの書き出し・読み込み</h4>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="copyDocsBtn">JSONをコピー</button>
+            <button type="button" class="btn-secondary" id="downloadDocsBtn">JSON保存</button>
+          </div>
+          <textarea class="modal-textarea" id="docsJsonArea" placeholder="復元するJSONを貼り付け">${escapeHtml(jsonText)}</textarea>
+          <div class="btn-row" style="margin-bottom:0;">
+            <label class="btn-secondary" style="text-align:center;cursor:pointer;">
+              ファイル読込
+              <input type="file" id="docsFileInput" accept=".json,application/json" style="display:none;">
+            </label>
+            <button type="button" class="btn-primary" id="importDocsBtn">JSONから復元</button>
+          </div>
+        </div>
+
         <div class="modal-actions">
           ${force ? "" : `<button type="button" class="btn-secondary" id="mCancel">閉じる</button>`}
           <button type="button" class="btn-primary" id="mSave">保存して同期</button>
         </div>
       `);
       if (!force) document.getElementById("mCancel").onclick = closeModal;
+
+      document.getElementById("copyDocsBtn").onclick = async () => {
+        const text = document.getElementById("docsJsonArea").value;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("JSONをコピーしました");
+        } catch {
+          showToast("コピーに失敗しました");
+        }
+      };
+
+      document.getElementById("downloadDocsBtn").onclick = () => {
+        const text = document.getElementById("docsJsonArea").value;
+        const blob = new Blob([text], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "craft-home-links.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("JSONを保存しました");
+      };
+
+      document.getElementById("docsFileInput").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("docsJsonArea").value = String(reader.result || "");
+          showToast("ファイルを読み込みました");
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById("importDocsBtn").onclick = () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("docsJsonArea").value);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("形式が不正です");
+          }
+          savedDocs = parsed;
+          saveSavedDocs();
+          renderFolders();
+          showToast("Craftリンクを復元しました");
+        } catch {
+          showToast("JSONの形式が正しくありません");
+        }
+      };
+
       document.getElementById("mSave").onclick = () => {
         const pass = document.getElementById("passInput").value.trim();
         const url = document.getElementById("urlInput").value.trim();
